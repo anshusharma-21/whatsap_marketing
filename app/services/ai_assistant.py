@@ -1,5 +1,7 @@
 import json
+import logging
 import re
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -14,6 +16,9 @@ from app.models import Lead, ProcessedMessage
 from app.services.contacts import normalize_indian_phone
 from app.services.kb_loader import load_kb_bundle
 from app.services.settings_service import get_advisor_handoff_number
+
+
+logger = logging.getLogger(__name__)
 
 
 OPT_OUT_TEXT = "You won't receive further messages from us. Take care!"
@@ -355,10 +360,12 @@ Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question pe
             models_to_try = [settings.GEMINI_MODEL]
             if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL != settings.GEMINI_MODEL:
                 models_to_try.append(settings.GEMINI_FALLBACK_MODEL)
+            if "gemini-3-flash-preview" not in models_to_try:
+                models_to_try.append("gemini-3-flash-preview")
 
         parsed = None
         last_exc: Exception | None = None
-        for model_name in models_to_try:
+        for idx, model_name in enumerate(models_to_try):
             try:
                 response = client.models.generate_content(
                     model=model_name,
@@ -371,13 +378,19 @@ Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question pe
                     ),
                 )
                 raw_text = (response.text or "").strip()
+                if raw_text.startswith("```"):
+                    raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
                 parsed = AssistantTurnOutput.model_validate_json(raw_text)
                 break
             except Exception as inner_exc:
                 last_exc = inner_exc
+                logger.warning("Gemini model %s failed (attempt %d): %s", model_name, idx + 1, inner_exc)
+                if llm_client is None and idx + 1 < len(models_to_try):
+                    time.sleep(0.8)
         if parsed is None:
             raise last_exc or RuntimeError("Empty Gemini response")
-    except Exception:
+    except Exception as exc:
+        logger.exception("All Gemini attempts failed, returning PRD error fallback: %s", exc)
         fallback = _build_llm_fallback_reply(handoff_number)
         _append_chat_turn(lead, "user", cleaned_input)
         _append_chat_turn(lead, "assistant", fallback)
