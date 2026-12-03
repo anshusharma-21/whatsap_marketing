@@ -348,7 +348,7 @@ Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question pe
     try:
         if llm_client is not None:
             client = llm_client
-            models_to_try = [settings.GEMINI_MODEL]
+            attempts = [(settings.GEMINI_MODEL, None)]
         else:
             http_client = httpx.Client(
                 transport=httpx.HTTPTransport(local_address="0.0.0.0"),
@@ -361,25 +361,30 @@ Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question pe
                     httpx_client=http_client,
                 ),
             )
-            models_to_try = [settings.GEMINI_MODEL]
-            if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL != settings.GEMINI_MODEL:
-                models_to_try.append(settings.GEMINI_FALLBACK_MODEL)
-            if "gemini-3-flash-preview" not in models_to_try:
-                models_to_try.append("gemini-3-flash-preview")
+            attempts: list[tuple[str, types.ThinkingConfig | None]] = [
+                (settings.GEMINI_MODEL, types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL)),
+                (settings.GEMINI_MODEL, None),
+            ]
+            for fb in (settings.GEMINI_FALLBACK_MODEL, "gemini-3-flash-preview", "gemini-3.1-flash-lite"):
+                if fb and (fb, None) not in attempts:
+                    attempts.append((fb, None))
 
         parsed = None
         last_exc: Exception | None = None
-        for idx, model_name in enumerate(models_to_try):
+        for idx, (model_name, think_cfg) in enumerate(attempts):
             try:
+                cfg_kwargs: dict[str, Any] = {
+                    "system_instruction": system_instruction,
+                    "temperature": 0.2,
+                    "response_mime_type": "application/json",
+                    "response_schema": AssistantTurnOutput,
+                }
+                if think_cfg is not None:
+                    cfg_kwargs["thinking_config"] = think_cfg
                 response = client.models.generate_content(
                     model=model_name,
                     contents=user_prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        temperature=0.2,
-                        response_mime_type="application/json",
-                        response_schema=AssistantTurnOutput,
-                    ),
+                    config=types.GenerateContentConfig(**cfg_kwargs),
                 )
                 raw_text = (response.text or "").strip()
                 if raw_text.startswith("```"):
@@ -389,7 +394,7 @@ Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question pe
             except Exception as inner_exc:
                 last_exc = inner_exc
                 logger.warning("Gemini model %s failed (attempt %d): %s", model_name, idx + 1, inner_exc)
-                if llm_client is None and idx + 1 < len(models_to_try):
+                if llm_client is None and idx + 1 < len(attempts):
                     time.sleep(0.8)
         if parsed is None:
             raise last_exc or RuntimeError("Empty Gemini response")

@@ -22,8 +22,8 @@ class Settings(BaseSettings):
 
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
-    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
-    LLM_TIMEOUT_SECONDS: int = 25
+    GEMINI_FALLBACK_MODEL: str = "gemini-3-flash-preview"
+    LLM_TIMEOUT_SECONDS: int = 35
 
     ADVISOR_HANDOFF_NUMBER: str = "[Advisor Hand-Off Number]"
     ADVISOR_NAME: str = "Sachin Pereira"
