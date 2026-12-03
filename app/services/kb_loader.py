@@ -5,7 +5,7 @@ from app.config import get_settings
 NIVA_BUPA_KB_FILENAME = "niva_bupa_knowledge_base_v1_1.md"
 TRAINING_KB_FILENAME = "HB_Stress_Free_Retire_Health_Insurance_AI_WhatsApp_Training.md"
 
-_HARDCODED_NUMBER_PATTERN = re.compile(r"\+?91[\s\-]?76786[\s\-]?00471")
+_HARDCODED_NUMBER_PATTERN = re.compile(r"\+?91[\s\-]?[6-9]\d{4}[\s\-]?\d{5}")
 
 
 def sanitize_kb_text(text: str) -> str:

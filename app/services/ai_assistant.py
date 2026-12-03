@@ -192,7 +192,7 @@ def _sanitize_reply(reply_text: str, handoff_number: str) -> str:
     cleaned = cleaned.replace("[Advisor Hand-Off Number]", handoff_number)
     # Remove any accidental leakage of unapproved phone number if placeholder is still active
     if handoff_number == "[Advisor Hand-Off Number]":
-        cleaned = re.sub(r"\+?91[\s\-]?76786[\s\-]?00471", handoff_number, cleaned)
+        cleaned = re.sub(r"\+?91[\s\-]?[6-9]\d{4}[\s\-]?\d{5}", handoff_number, cleaned)
     # Strip any accidental model/vendor name mention
     cleaned = re.sub(r"\b(google\s+gemini|gemini|openai|chatgpt)\b", "our system", cleaned, flags=re.IGNORECASE)
     return cleaned

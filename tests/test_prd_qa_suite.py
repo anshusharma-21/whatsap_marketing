@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import io
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -101,7 +102,7 @@ def test_kb_has_no_leaked_phone_numbers_and_no_plan_suggestion_conflict():
     assert bundle["niva_bupa_exists"] == "True"
     assert bundle["training_exists"] == "True"
     combined = bundle["niva_bupa_kb"] + "\n" + bundle["training_kb"]
-    assert "76786" not in combined
+    assert not re.search(r"\+?91[\s\-]?[6-9]\d{4}[\s\-]?\d{5}", combined)
     assert "WHICH PLAN TO SUGGEST" not in combined
     assert "ReAssure 3.0" in combined
     assert "Section 80D" in combined
@@ -223,7 +224,7 @@ def test_15_turn_qualification_flow_pronouns_disclosure_and_handoff(db_session):
 
     def scripted_handler(contents: str, system_instruction: str, call_idx: int) -> AssistantTurnOutput:
         assert "NEVER recommend, rank, or choose a plan" in system_instruction
-        assert "76786" not in system_instruction
+        assert not re.search(r"\+?91[\s\-]?[6-9]\d{4}[\s\-]?\d{5}", system_instruction)
         state_json = contents.split("CURRENT LEAD STATE (JSON):\n", 1)[1].split("\n\nRECENT CONVERSATION", 1)[0]
         state = json.loads(state_json)
         observed_states.append(state)
@@ -342,7 +343,7 @@ def test_15_turn_qualification_flow_pronouns_disclosure_and_handoff(db_session):
     assert lead.existingcover == "Employer 5 Lakh"
     assert lead.outsideindia == "No"
     assert "[Advisor Hand-Off Number]" in lead.chatlog
-    assert "76786" not in lead.chatlog
+    assert not re.search(r"\+?91[\s\-]?[6-9]\d{4}[\s\-]?\d{5}", lead.chatlog)
     # Verify pronoun mode became MULTIPLE_PEOPLE after Q1
     assert "MULTIPLE_PEOPLE" in observed_states[3]["pronoun_mode"]
     # Verify vendor name "Gemini" was sanitized out
