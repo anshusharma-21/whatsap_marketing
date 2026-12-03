@@ -31,6 +31,13 @@ from app.services.kb_loader import load_kb_bundle
 from app.services.whatsapp import TEMPLATE_DEFINITIONS, parse_webhook_messages
 
 
+@pytest.fixture(autouse=True)
+def isolate_env_settings(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "ADVISOR_HANDOFF_NUMBER", "[Advisor Hand-Off Number]")
+    monkeypatch.setattr(settings, "WHATSAPP_BUSINESS_PHONE", "")
+
+
 @pytest.fixture()
 def db_session():
     engine = create_engine(
@@ -506,3 +513,32 @@ def test_dashboard_html_upload_overview_and_simulator_routes(client, monkeypatch
     )
     assert sim.status_code == 200
     assert "[Advisor Hand-Off Number]" in sim.json()["reply_text"]
+
+
+def test_automationlabs_challange_webhook_and_flat_incoming_parsing(client, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "WHATSAPP_BUSINESS_PHONE", "919187866084")
+
+    # AutomationLabs webhook verification uses ?challange=...
+    ch = client.get("/webhook", params={"challange": "verify_998877"})
+    assert ch.status_code == 200
+    assert ch.text == "verify_998877"
+
+    # Flat incoming event payload parses cleanly
+    incoming = {
+        "event": "incoming",
+        "from": "919876500001",
+        "name": "Anshu",
+        "id": "wamid.flat_1",
+        "type": "text",
+        "text": {"body": "YES"},
+    }
+    parsed = parse_webhook_messages(incoming)
+    assert len(parsed) == 1
+    assert parsed[0]["from"] == "919876500001"
+    assert parsed[0]["text"] == "YES"
+
+    # Outgoing / status events and self-echo must be ignored
+    assert parse_webhook_messages({"event": "outgoing", "from": "919876500001", "text": {"body": "Hi"}}) == []
+    assert parse_webhook_messages({"event": "delivered", "from": "919876500001", "text": {"body": "Hi"}}) == []
+    assert parse_webhook_messages({"event": "incoming", "from": "919187866084", "text": {"body": "Hi"}}) == []

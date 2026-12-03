@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,7 @@ app = FastAPI(
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 COOKIE_NAME = "hb_admin_session"
+logger = logging.getLogger(__name__)
 
 
 def _serializer() -> URLSafeTimedSerializer:
@@ -157,6 +159,11 @@ def dashboard_page(request: Request):
     return templates.TemplateResponse(request, "dashboard.html", {})
 
 
+@app.head("/")
+def dashboard_head() -> Response:
+    return Response(status_code=200)
+
+
 # ---------- Auth ----------
 
 
@@ -194,10 +201,16 @@ def verify_whatsapp_webhook(
     hub_mode: str | None = Query(default=None, alias="hub.mode"),
     hub_verify_token: str | None = Query(default=None, alias="hub.verify_token"),
     hub_challenge: str | None = Query(default=None, alias="hub.challenge"),
+    challange: str | None = Query(default=None, alias="challange"),
+    challenge: str | None = Query(default=None, alias="challenge"),
 ):
     expected_token = get_settings().WHATSAPP_VERIFY_TOKEN.strip()
     if hub_mode == "subscribe" and hub_verify_token == expected_token and hub_challenge is not None:
         return PlainTextResponse(content=hub_challenge, status_code=200)
+    # AutomationLabs / 1Automations sends ?challange=... (and sometimes ?challenge=...)
+    direct_challenge = challange if challange is not None else challenge
+    if direct_challenge is not None:
+        return PlainTextResponse(content=direct_challenge, status_code=200)
     raise HTTPException(status_code=403, detail="Webhook verification failed")
 
 
@@ -214,6 +227,12 @@ async def receive_whatsapp_webhook(request: Request, background_tasks: Backgroun
         raise HTTPException(status_code=400, detail="Invalid JSON payload") from exc
 
     messages = parse_webhook_messages(payload)
+    logger.info(
+        "Webhook POST keys=%s event=%s parsed_messages=%d",
+        list(payload.keys()) if isinstance(payload, dict) else type(payload).__name__,
+        payload.get("event") if isinstance(payload, dict) else None,
+        len(messages),
+    )
     if messages:
         background_tasks.add_task(_process_webhook_messages_bg, messages)
     return {"status": "accepted", "messages_queued": len(messages)}

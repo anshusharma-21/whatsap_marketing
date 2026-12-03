@@ -30,12 +30,14 @@ class Settings(BaseSettings):
     BUSINESS_NAME: str = "HB Stress Free Retire"
     IRDAI_REG: str = "MBHMAN01187319"
 
+    WHATSAPP_API_BASE_URL: str = "https://graph.facebook.com"
     WHATSAPP_API_VERSION: str = "v21.0"
     WHATSAPP_PHONE_NUMBER_ID: str = ""
     WHATSAPP_WABA_ID: str = ""
     WHATSAPP_ACCESS_TOKEN: str = ""
     WHATSAPP_APP_SECRET: str = ""
     WHATSAPP_VERIFY_TOKEN: str = "hb_stress_free_retire_verify_2026"
+    WHATSAPP_BUSINESS_PHONE: str = ""
 
     DAILY_SEND_LIMIT: int = 100
     MAX_META_DAILY_LIMIT: int = 250

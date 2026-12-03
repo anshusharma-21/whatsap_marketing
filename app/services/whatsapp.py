@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import re
 from typing import Any
 
 import httpx
@@ -47,6 +48,33 @@ TEMPLATE_DEFINITIONS: dict[str, dict[str, Any]] = {
     },
 }
 
+_NON_INBOUND_EVENTS = {
+    "sent",
+    "delivered",
+    "read",
+    "failed",
+    "deleted",
+    "template",
+    "account",
+    "phone_number",
+    "outgoing",
+    "status",
+    "statuses",
+}
+
+
+def _api_base_url() -> str:
+    raw = (get_settings().WHATSAPP_API_BASE_URL or "https://graph.facebook.com").strip().rstrip("/")
+    return raw or "https://graph.facebook.com"
+
+
+def _safe_json(resp: httpx.Response) -> dict[str, Any]:
+    try:
+        data = resp.json()
+        return data if isinstance(data, dict) else {"data": data}
+    except Exception:
+        return {"raw_text": resp.text}
+
 
 def is_whatsapp_configured() -> bool:
     settings = get_settings()
@@ -65,53 +93,141 @@ def verify_webhook_signature(raw_body: bytes, signature_header: str | None) -> b
     return hmac.compare_digest(expected, received)
 
 
+def _extract_single_message(
+    msg: dict[str, Any],
+    contact_names: dict[str, str],
+    business_digits: str,
+) -> dict[str, str] | None:
+    sender = str(
+        msg.get("from")
+        or msg.get("sender")
+        or msg.get("phone")
+        or msg.get("wa_id")
+        or ""
+    ).strip()
+    sender_digits = re.sub(r"\D", "", sender)
+    if not sender_digits or (business_digits and sender_digits == business_digits):
+        return None
+
+    # Skip explicit outbound/echo markers
+    direction = str(msg.get("direction") or msg.get("event") or "").strip().lower()
+    if direction in _NON_INBOUND_EVENTS or direction == "outbound" or msg.get("fromMe") is True:
+        return None
+
+    msg_id = str(msg.get("id") or msg.get("wa_message_id") or msg.get("message_id") or "").strip()
+    msg_type = str(msg.get("type") or "text").strip().lower()
+    text = ""
+
+    if msg_type == "text":
+        t = msg.get("text")
+        if isinstance(t, dict):
+            text = str(t.get("body", "")).strip()
+        elif isinstance(t, str):
+            text = t.strip()
+        else:
+            text = str(msg.get("body") or msg.get("message") or "").strip()
+    elif msg_type == "button":
+        btn = msg.get("button")
+        if isinstance(btn, dict):
+            text = str(btn.get("text") or btn.get("payload") or "").strip()
+        elif isinstance(btn, str):
+            text = btn.strip()
+    elif msg_type == "interactive":
+        inter = msg.get("interactive") or {}
+        inter_type = inter.get("type")
+        if inter_type == "button_reply":
+            br = inter.get("button_reply") or {}
+            text = str(br.get("title") or br.get("id") or "").strip()
+        elif inter_type == "list_reply":
+            lr = inter.get("list_reply") or {}
+            text = str(lr.get("title") or lr.get("id") or "").strip()
+    elif msg_type in {"document", "image"}:
+        text = f"[MEDIA_DOCUMENT_SENT:{msg_type}]"
+    else:
+        # Generic fallback for custom flat wrappers
+        text = str(msg.get("body") or msg.get("message") or "").strip()
+
+    if not text:
+        return None
+
+    profile_name = (
+        contact_names.get(sender)
+        or contact_names.get(sender_digits)
+        or str(msg.get("profile_name") or msg.get("name") or "").strip()
+    )
+    return {
+        "from": sender_digits,
+        "wa_message_id": msg_id,
+        "text": text,
+        "profile_name": profile_name,
+        "type": msg_type,
+    }
+
+
 def parse_webhook_messages(payload: dict[str, Any]) -> list[dict[str, str]]:
-    """Extract inbound messages and quick-reply button taps from Meta Cloud API payload."""
+    """Extract inbound messages from Meta Cloud API or AutomationLabs/1Automations webhooks."""
+    if not isinstance(payload, dict):
+        return []
+
+    top_event = str(payload.get("event") or payload.get("event_type") or "").strip().lower()
+    if top_event in _NON_INBOUND_EVENTS:
+        return []
+
+    business_digits = re.sub(r"\D", "", get_settings().WHATSAPP_BUSINESS_PHONE or "")
     results: list[dict[str, str]] = []
-    for entry in payload.get("entry", []) or []:
-        for change in entry.get("changes", []) or []:
-            value = change.get("value", {}) or {}
-            contacts = value.get("contacts", []) or []
-            contact_names: dict[str, str] = {}
-            for contact in contacts:
-                wa_id = str(contact.get("wa_id", "")).strip()
-                profile_name = str((contact.get("profile") or {}).get("name", "")).strip()
-                if wa_id and profile_name:
-                    contact_names[wa_id] = profile_name
 
-            for msg in value.get("messages", []) or []:
-                sender = str(msg.get("from", "")).strip()
-                msg_id = str(msg.get("id", "")).strip()
-                msg_type = str(msg.get("type", "")).strip()
-                text = ""
+    def _collect_from_value(value: dict[str, Any]) -> None:
+        contact_names: dict[str, str] = {}
+        for contact in value.get("contacts", []) or []:
+            if not isinstance(contact, dict):
+                continue
+            wa_id = str(contact.get("wa_id") or contact.get("phone") or "").strip()
+            profile_name = str((contact.get("profile") or {}).get("name") or contact.get("name") or "").strip()
+            if wa_id and profile_name:
+                contact_names[wa_id] = profile_name
+                contact_names[re.sub(r"\D", "", wa_id)] = profile_name
 
-                if msg_type == "text":
-                    text = str((msg.get("text") or {}).get("body", "")).strip()
-                elif msg_type == "button":
-                    btn = msg.get("button") or {}
-                    text = str(btn.get("text") or btn.get("payload") or "").strip()
-                elif msg_type == "interactive":
-                    inter = msg.get("interactive") or {}
-                    inter_type = inter.get("type")
-                    if inter_type == "button_reply":
-                        br = inter.get("button_reply") or {}
-                        text = str(br.get("title") or br.get("id") or "").strip()
-                    elif inter_type == "list_reply":
-                        lr = inter.get("list_reply") or {}
-                        text = str(lr.get("title") or lr.get("id") or "").strip()
-                elif msg_type in {"document", "image"}:
-                    text = f"[MEDIA_DOCUMENT_SENT:{msg_type}]"
+        for msg in value.get("messages", []) or []:
+            if isinstance(msg, dict):
+                item = _extract_single_message(msg, contact_names, business_digits)
+                if item:
+                    results.append(item)
 
-                if sender and text:
-                    results.append(
-                        {
-                            "from": sender,
-                            "wa_message_id": msg_id,
-                            "text": text,
-                            "profile_name": contact_names.get(sender, ""),
-                            "type": msg_type,
-                        }
-                    )
+    # Unwrap common wrapper keys (e.g., AutomationLabs {"event": "incoming", "data": {...}})
+    containers: list[dict[str, Any]] = [payload]
+    for wrapper_key in ("data", "payload", "body"):
+        sub = payload.get(wrapper_key)
+        if isinstance(sub, dict):
+            containers.append(sub)
+
+    for container in containers:
+        entries = container.get("entry")
+        if isinstance(entries, list):
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                for change in entry.get("changes", []) or []:
+                    if isinstance(change, dict) and isinstance(change.get("value"), dict):
+                        _collect_from_value(change["value"])
+
+        if isinstance(container.get("messages"), list):
+            _collect_from_value(container)
+        elif isinstance(container.get("message"), dict) and (
+            container.get("from") or container.get("sender") or container.get("phone")
+        ):
+            merged = {**container["message"]}
+            merged.setdefault("from", container.get("from") or container.get("sender") or container.get("phone"))
+            merged.setdefault("name", container.get("name") or container.get("profile_name"))
+            item = _extract_single_message(merged, {}, business_digits)
+            if item:
+                results.append(item)
+        elif any(k in container for k in ("from", "sender", "wa_id")) and any(
+            k in container for k in ("text", "body", "message", "button", "interactive")
+        ):
+            item = _extract_single_message(container, {}, business_digits)
+            if item:
+                results.append(item)
+
     return results
 
 
@@ -121,10 +237,10 @@ async def send_text_message(phone: str, body: str, dry_run: bool = False) -> dic
         return {
             "status": "dry_run",
             "wa_message_id": f"dryrun_text_{phone}",
-            "detail": "Simulated send (Meta credentials not configured or dry_run enabled).",
+            "detail": "Simulated send (WhatsApp credentials not configured or dry_run enabled).",
         }
 
-    url = f"https://graph.facebook.com/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
+    url = f"{_api_base_url()}/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}",
         "Content-Type": "application/json",
@@ -138,12 +254,14 @@ async def send_text_message(phone: str, body: str, dry_run: bool = False) -> dic
     }
     async with httpx.AsyncClient(timeout=20.0) as client:
         resp = await client.post(url, headers=headers, json=payload)
-        data = resp.json()
+        data = _safe_json(resp)
         if resp.status_code >= 400:
-            raise RuntimeError(f"Meta API error ({resp.status_code}): {data}")
+            raise RuntimeError(f"WhatsApp API error ({resp.status_code}): {data}")
         msg_id = ""
         if data.get("messages"):
             msg_id = data["messages"][0].get("id", "")
+        elif data.get("queue_id"):
+            msg_id = str(data["queue_id"])
         return {"status": "sent", "wa_message_id": msg_id, "raw": data}
 
 
@@ -167,11 +285,11 @@ async def send_template_message(
 
     if not is_whatsapp_configured():
         raise RuntimeError(
-            "Meta WhatsApp Cloud API credentials (WHATSAPP_ACCESS_TOKEN & WHATSAPP_PHONE_NUMBER_ID) "
-            "are not configured yet. Use Dry Run mode to test before connecting Meta."
+            "WhatsApp API credentials (WHATSAPP_ACCESS_TOKEN & WHATSAPP_PHONE_NUMBER_ID) "
+            "are not configured yet. Use Dry Run mode to test before connecting."
         )
 
-    url = f"https://graph.facebook.com/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
+    url = f"{_api_base_url()}/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}",
         "Content-Type": "application/json",
@@ -179,11 +297,12 @@ async def send_template_message(
     tpl_def = TEMPLATE_DEFINITIONS[template_name]
     payload = {
         "messaging_product": "whatsapp",
+        "recipient_type": "individual",
         "to": phone,
         "type": "template",
         "template": {
             "name": template_name,
-            "language": {"code": tpl_def["language"]},
+            "language": {"policy": "deterministic", "code": tpl_def["language"]},
             "components": [
                 {
                     "type": "body",
@@ -194,21 +313,23 @@ async def send_template_message(
     }
     async with httpx.AsyncClient(timeout=20.0) as client:
         resp = await client.post(url, headers=headers, json=payload)
-        data = resp.json()
+        data = _safe_json(resp)
         if resp.status_code >= 400:
-            raise RuntimeError(f"Meta API error ({resp.status_code}): {data}")
+            raise RuntimeError(f"WhatsApp API error ({resp.status_code}): {data}")
         msg_id = ""
         if data.get("messages"):
             msg_id = data["messages"][0].get("id", "")
+        elif data.get("queue_id"):
+            msg_id = str(data["queue_id"])
         return {"status": "sent", "wa_message_id": msg_id, "raw": data}
 
 
 async def submit_templates_to_meta() -> list[dict[str, Any]]:
     settings = get_settings()
     if not settings.WHATSAPP_ACCESS_TOKEN.strip() or not settings.WHATSAPP_WABA_ID.strip():
-        raise RuntimeError("WHATSAPP_ACCESS_TOKEN and WHATSAPP_WABA_ID are required to submit templates to Meta.")
+        raise RuntimeError("WHATSAPP_ACCESS_TOKEN and WHATSAPP_WABA_ID are required to submit templates.")
 
-    url = f"https://graph.facebook.com/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_WABA_ID}/message_templates"
+    url = f"{_api_base_url()}/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_WABA_ID}/message_templates"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}",
         "Content-Type": "application/json",
@@ -243,7 +364,7 @@ async def submit_templates_to_meta() -> list[dict[str, Any]]:
                 {
                     "template": tpl["name"],
                     "status_code": resp.status_code,
-                    "response": resp.json(),
+                    "response": _safe_json(resp),
                 }
             )
     return results

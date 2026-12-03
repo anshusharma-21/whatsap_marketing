@@ -29,6 +29,10 @@ services:
         value: gemini-3.1-flash-lite
       - key: GEMINI_API_KEY
         sync: false
+      - key: WHATSAPP_API_BASE_URL
+        value: https://crmapi.1automations.com/api/meta
+      - key: WHATSAPP_API_VERSION
+        value: v19.0
       - key: WHATSAPP_PHONE_NUMBER_ID
         sync: false
       - key: WHATSAPP_WABA_ID
@@ -36,6 +40,8 @@ services:
       - key: WHATSAPP_ACCESS_TOKEN
         sync: false
       - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_BUSINESS_PHONE
         sync: false
 
 databases:
