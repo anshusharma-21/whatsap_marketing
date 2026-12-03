@@ -473,7 +473,8 @@ def test_crm_excel_and_csv_export_exact_15_columns_and_auth(client, db_session):
     assert reader[1][0] == "Sneha"
 
 
-def test_dashboard_html_upload_overview_and_simulator_routes(client):
+def test_dashboard_html_upload_overview_and_simulator_routes(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "GEMINI_API_KEY", "")
     # Health and HTML UI render cleanly
     health = client.get("/health")
     assert health.status_code == 200

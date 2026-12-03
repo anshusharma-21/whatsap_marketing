@@ -21,7 +21,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str = ""
 
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
     LLM_TIMEOUT_SECONDS: int = 25
 
     ADVISOR_HANDOFF_NUMBER: str = "[Advisor Hand-Off Number]"

@@ -3,6 +3,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+import httpx
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -333,23 +334,48 @@ LATEST PROSPECT MESSAGE:
 
 Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question per message, follow exact Q1->Q9 order, follow dynamic pronoun rule, never recommend plans or quote custom premiums, and handle ReAssure (original)/2.0 or unknown facts strictly via handoff/escalation."""
 
+    http_client: httpx.Client | None = None
     try:
-        client = llm_client or genai.Client(
-            api_key=settings.GEMINI_API_KEY.strip(),
-            http_options=types.HttpOptions(timeout=settings.LLM_TIMEOUT_SECONDS * 1000),
-        )
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=0.2,
-                response_mime_type="application/json",
-                response_schema=AssistantTurnOutput,
-            ),
-        )
-        raw_text = (response.text or "").strip()
-        parsed = AssistantTurnOutput.model_validate_json(raw_text)
+        if llm_client is not None:
+            client = llm_client
+            models_to_try = [settings.GEMINI_MODEL]
+        else:
+            http_client = httpx.Client(
+                transport=httpx.HTTPTransport(local_address="0.0.0.0"),
+                timeout=settings.LLM_TIMEOUT_SECONDS,
+            )
+            client = genai.Client(
+                api_key=settings.GEMINI_API_KEY.strip(),
+                http_options=types.HttpOptions(
+                    timeout=settings.LLM_TIMEOUT_SECONDS * 1000,
+                    httpx_client=http_client,
+                ),
+            )
+            models_to_try = [settings.GEMINI_MODEL]
+            if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL != settings.GEMINI_MODEL:
+                models_to_try.append(settings.GEMINI_FALLBACK_MODEL)
+
+        parsed = None
+        last_exc: Exception | None = None
+        for model_name in models_to_try:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=0.2,
+                        response_mime_type="application/json",
+                        response_schema=AssistantTurnOutput,
+                    ),
+                )
+                raw_text = (response.text or "").strip()
+                parsed = AssistantTurnOutput.model_validate_json(raw_text)
+                break
+            except Exception as inner_exc:
+                last_exc = inner_exc
+        if parsed is None:
+            raise last_exc or RuntimeError("Empty Gemini response")
     except Exception:
         fallback = _build_llm_fallback_reply(handoff_number)
         _append_chat_turn(lead, "user", cleaned_input)
@@ -361,6 +387,9 @@ Respond with JSON matching AssistantTurnOutput. Remember: strictly 1 question pe
             "reply_text": fallback,
             "lead_id": lead.id,
         }
+    finally:
+        if http_client is not None:
+            http_client.close()
 
     # Persist extracted fields and flags
     _apply_extracted_fields(lead, parsed.extracted_fields)
