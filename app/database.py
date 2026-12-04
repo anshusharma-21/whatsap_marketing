@@ -12,12 +12,13 @@ class Base(DeclarativeBase):
 def _build_engine():
     settings = get_settings()
     url = settings.normalized_database_url
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(
-        url,
-        connect_args=connect_args,
-        pool_pre_ping=True,
-    )
+    is_sqlite = url.startswith("sqlite")
+    connect_args = {"check_same_thread": False} if is_sqlite else {}
+    kwargs = {"connect_args": connect_args, "pool_pre_ping": True}
+    if not is_sqlite:
+        # Recycle pooled Postgres connections before serverless idle suspend (e.g. Neon ~300s)
+        kwargs["pool_recycle"] = 280
+    return create_engine(url, **kwargs)
 
 
 engine = _build_engine()

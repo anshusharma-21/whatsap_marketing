@@ -368,3 +368,154 @@ async def submit_templates_to_meta() -> list[dict[str, Any]]:
                 }
             )
     return results
+
+
+async def fetch_live_whatsapp_status() -> dict[str, Any]:
+    """Read-only live status check against Meta / AutomationLabs Graph API."""
+    settings = get_settings()
+    token = settings.WHATSAPP_ACCESS_TOKEN.strip()
+    phone_id = settings.WHATSAPP_PHONE_NUMBER_ID.strip()
+    waba_id = settings.WHATSAPP_WABA_ID.strip()
+    base = f"{_api_base_url()}/{settings.WHATSAPP_API_VERSION}"
+
+    phone_info: dict[str, Any] = {
+        "ok": False,
+        "status": "UNCONFIGURED" if not (token and phone_id) else "UNKNOWN",
+        "display_phone_number": settings.WHATSAPP_BUSINESS_PHONE or "",
+        "verified_name": "",
+        "quality_rating": "",
+        "code_verification_status": "",
+        "error": "",
+    }
+    waba_info: dict[str, Any] = {
+        "ok": False,
+        "id": waba_id,
+        "name": "",
+        "account_review_status": "",
+        "business_verification_status": "",
+        "can_send_message": "",
+        "other_numbers": [],
+        "error": "",
+    }
+    templates_map: dict[str, dict[str, Any]] = {
+        name: {"name": name, "status": "NOT_SUBMITTED", "id": "", "category": tpl["category"]}
+        for name, tpl in TEMPLATE_DEFINITIONS.items()
+    }
+
+    if not token:
+        return {
+            "configured": False,
+            "phone_number_id": phone_id,
+            "waba_id": waba_id,
+            "business_phone": settings.WHATSAPP_BUSINESS_PHONE,
+            "phone": phone_info,
+            "waba": waba_info,
+            "templates": templates_map,
+        }
+
+    headers = {"Authorization": f"Bearer {token}"}
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        if phone_id:
+            try:
+                resp = await client.get(
+                    f"{base}/{phone_id}",
+                    params={
+                        "fields": "display_phone_number,verified_name,quality_rating,status,name_status,code_verification_status"
+                    },
+                    headers=headers,
+                )
+                data = _safe_json(resp)
+                err = data.get("error") if isinstance(data.get("error"), dict) else None
+                if resp.status_code == 200 and not err and data.get("display_phone_number"):
+                    phone_info.update(
+                        {
+                            "ok": True,
+                            "status": str(data.get("status") or data.get("code_verification_status") or "CONNECTED"),
+                            "display_phone_number": data.get("display_phone_number", ""),
+                            "verified_name": data.get("verified_name", ""),
+                            "quality_rating": data.get("quality_rating", ""),
+                            "code_verification_status": data.get("code_verification_status", ""),
+                            "error": "",
+                        }
+                    )
+                else:
+                    msg = (err or {}).get("message") if err else data.get("raw_text") or f"HTTP {resp.status_code}"
+                    sub = (err or {}).get("error_subcode") or (err or {}).get("code")
+                    is_deleted = sub == 33 or "deleted" in str(msg).lower() or "does not exist" in str(msg).lower()
+                    phone_info.update(
+                        {
+                            "ok": False,
+                            "status": "DELETED_OR_MISSING" if is_deleted else "ERROR",
+                            "error": str(msg),
+                        }
+                    )
+            except Exception as exc:
+                phone_info.update({"ok": False, "status": "ERROR", "error": str(exc)})
+
+        if waba_id:
+            try:
+                resp = await client.get(
+                    f"{base}/{waba_id}",
+                    params={
+                        "fields": "id,name,account_review_status,business_verification_status,health_status,phone_numbers"
+                    },
+                    headers=headers,
+                )
+                data = _safe_json(resp)
+                err = data.get("error") if isinstance(data.get("error"), dict) else None
+                if resp.status_code == 200 and not err and data.get("id"):
+                    health = data.get("health_status") or {}
+                    nums = ((data.get("phone_numbers") or {}).get("data")) or []
+                    waba_info.update(
+                        {
+                            "ok": True,
+                            "name": data.get("name", ""),
+                            "account_review_status": data.get("account_review_status", ""),
+                            "business_verification_status": data.get("business_verification_status", ""),
+                            "can_send_message": health.get("can_send_message", ""),
+                            "other_numbers": [
+                                {
+                                    "id": str(n.get("id", "")),
+                                    "display_phone_number": n.get("display_phone_number", ""),
+                                    "verified_name": n.get("verified_name", ""),
+                                    "status": n.get("code_verification_status", ""),
+                                }
+                                for n in nums
+                            ],
+                            "error": "",
+                        }
+                    )
+                else:
+                    msg = (err or {}).get("message") if err else str(data)
+                    waba_info.update({"ok": False, "error": str(msg)})
+            except Exception as exc:
+                waba_info.update({"ok": False, "error": str(exc)})
+
+            try:
+                t_resp = await client.get(
+                    f"{base}/{waba_id}/message_templates",
+                    params={"limit": 20},
+                    headers=headers,
+                )
+                t_data = _safe_json(t_resp)
+                for item in t_data.get("data") or []:
+                    t_name = item.get("name")
+                    if t_name in templates_map:
+                        templates_map[t_name] = {
+                            "name": t_name,
+                            "status": item.get("status", "UNKNOWN"),
+                            "id": str(item.get("id", "")),
+                            "category": item.get("category", templates_map[t_name]["category"]),
+                        }
+            except Exception:
+                pass
+
+    return {
+        "configured": is_whatsapp_configured(),
+        "phone_number_id": phone_id,
+        "waba_id": waba_id,
+        "business_phone": settings.WHATSAPP_BUSINESS_PHONE,
+        "phone": phone_info,
+        "waba": waba_info,
+        "templates": templates_map,
+    }

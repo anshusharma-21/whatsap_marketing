@@ -38,6 +38,7 @@ from app.services.settings_service import (
 )
 from app.services.whatsapp import (
     TEMPLATE_DEFINITIONS,
+    fetch_live_whatsapp_status,
     is_whatsapp_configured,
     parse_webhook_messages,
     send_text_message,
@@ -250,16 +251,42 @@ def api_overview(db: Session = Depends(get_db)) -> dict[str, Any]:
     total_leads = int(db.scalar(select(func.count(Lead.id))) or 0)
     engaged = int(db.scalar(select(func.count(Lead.id)).where(Lead.leadsstatus == "Engaged")) or 0)
     handed_off = int(db.scalar(select(func.count(Lead.id)).where(Lead.leadsstatus == "Handed off")) or 0)
+    contacted = int(db.scalar(select(func.count(Lead.id)).where(Lead.leadsstatus == "Contacted")) or 0)
+    quoted = int(db.scalar(select(func.count(Lead.id)).where(Lead.leadsstatus == "Quoted")) or 0)
+    won = int(db.scalar(select(func.count(Lead.id)).where(Lead.leadsstatus == "Won")) or 0)
+    lost = int(db.scalar(select(func.count(Lead.id)).where(Lead.leadsstatus == "Lost")) or 0)
     opted_out = int(db.scalar(select(func.count(Lead.id)).where(func.lower(func.coalesce(Lead.stop, "")) == "yes")) or 0)
+    day1_sent_count = int(db.scalar(select(func.count(Lead.id)).where(Lead.day1_sent_at.is_not(None))) or 0)
+    nudge_sent_count = int(db.scalar(select(func.count(Lead.id)).where(Lead.day2_nudge_sent_at.is_not(None))) or 0)
+    not_replied_count = int(db.scalar(select(func.count(Lead.id)).where(func.coalesce(Lead.leadsstatus, "") == "")) or 0)
     daily_limit = get_daily_send_limit(db)
     sent_today = _today_sent_count(db)
+
+    recent_rows = db.scalars(
+        select(Lead)
+        .where(
+            or_(
+                func.coalesce(Lead.leadsstatus, "") != "",
+                func.lower(func.coalesce(Lead.stop, "")) == "yes",
+            )
+        )
+        .order_by(Lead.updated_at.desc(), Lead.id.desc())
+        .limit(8)
+    ).all()
 
     return {
         "metrics": {
             "total_leads": total_leads,
             "engaged": engaged,
             "handed_off": handed_off,
+            "contacted": contacted,
+            "quoted": quoted,
+            "won": won,
+            "lost": lost,
             "opted_out": opted_out,
+            "day1_sent_count": day1_sent_count,
+            "nudge_sent_count": nudge_sent_count,
+            "not_replied_count": not_replied_count,
             "sent_today": sent_today,
             "daily_limit": daily_limit,
             "max_meta_limit": settings.MAX_META_DAILY_LIMIT,
@@ -273,9 +300,28 @@ def api_overview(db: Session = Depends(get_db)) -> dict[str, Any]:
             "kb_niva_bupa_loaded": kb["niva_bupa_exists"] == "True",
             "kb_training_loaded": kb["training_exists"] == "True",
             "webhook_verify_token": settings.WHATSAPP_VERIFY_TOKEN,
+            "business_phone": settings.WHATSAPP_BUSINESS_PHONE,
         },
         "batches": get_batch_summaries(db),
+        "recent_activity": [
+            {
+                "id": r.id,
+                "name": r.name or "Unknown",
+                "phone": r.phone,
+                "segment": r.segment,
+                "leadsstatus": r.leadsstatus,
+                "stop": r.stop,
+                "city": r.city,
+                "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+            }
+            for r in recent_rows
+        ],
     }
+
+
+@app.get("/api/whatsapp/live-status", dependencies=[Depends(require_admin)])
+async def api_whatsapp_live_status() -> dict[str, Any]:
+    return await fetch_live_whatsapp_status()
 
 
 @app.get("/api/settings", dependencies=[Depends(require_admin)])

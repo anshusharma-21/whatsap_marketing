@@ -542,3 +542,25 @@ def test_automationlabs_challange_webhook_and_flat_incoming_parsing(client, monk
     assert parse_webhook_messages({"event": "outgoing", "from": "919876500001", "text": {"body": "Hi"}}) == []
     assert parse_webhook_messages({"event": "delivered", "from": "919876500001", "text": {"body": "Hi"}}) == []
     assert parse_webhook_messages({"event": "incoming", "from": "919187866084", "text": {"body": "Hi"}}) == []
+
+
+def test_whatsapp_live_status_and_redesigned_overview_metrics(client, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "WHATSAPP_ACCESS_TOKEN", "")
+
+    assert client.get("/api/whatsapp/live-status").status_code == 401
+    assert client.post("/api/auth/login", json={"password": settings.ADMIN_PASSWORD}).status_code == 200
+
+    live = client.get("/api/whatsapp/live-status")
+    assert live.status_code == 200
+    body = live.json()
+    assert body["configured"] is False
+    assert body["phone"]["status"] == "UNCONFIGURED"
+    assert "health_unlimited_v1" in body["templates"]
+    assert "health_unlimited_nudge_v1" in body["templates"]
+
+    overview = client.get("/api/overview")
+    assert overview.status_code == 200
+    ov = overview.json()
+    assert "day1_sent_count" in ov["metrics"]
+    assert "recent_activity" in ov

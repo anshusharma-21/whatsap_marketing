@@ -3,343 +3,752 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HB Stress Free Retire – WhatsApp Campaign & AI CRM</title>
+  <title>HB Stress Free Retire – WhatsApp Campaign &amp; AI CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#16315c',
+              900: '#0b1f3a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+    .wa-bg {
+      background-color: #efeae2;
+      background-image: radial-gradient(rgba(11, 20, 26, 0.045) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
   <!-- Login Modal -->
-  <div id="login-screen" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
-      <div class="mb-6">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">HB Stress Free Retire</span>
-        <h1 class="text-2xl font-bold text-slate-900 mt-3">Operator Admin Login</h1>
-        <p class="text-sm text-slate-500 mt-1">Sign in to manage WhatsApp campaigns, leads CRM, and AI QA simulator.</p>
-      </div>
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Admin Password</label>
-          <input id="login-password" type="password" required placeholder="Enter ADMIN_PASSWORD"
-            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+  <div id="login-screen" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200/80">
+      <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-emerald-900 px-8 py-7 text-white">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-100 border border-white/15">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            HB Stress Free Retire
+          </span>
+          <span class="text-[11px] font-mono text-blue-200">IRDAI: MBHMAN01187319</span>
         </div>
-        <p id="login-error" class="text-sm text-red-600 hidden"></p>
-        <button type="submit"
-          class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-lg transition">
-          Sign In
+        <h1 class="text-2xl font-bold tracking-tight">Health Insurance AI CRM</h1>
+        <p class="text-xs text-blue-100/85 mt-1.5 leading-relaxed">Sign in to manage WhatsApp campaigns, view live lead qualifications, export reports, and test the AI assistant.</p>
+      </div>
+      <form id="login-form" class="p-8 space-y-5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Admin Access Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="Enter your dashboard password"
+              class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 transition" />
+            <button type="button" onclick="togglePasswordVisibility()" title="Show/Hide Password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+        <button id="login-submit-btn" type="submit"
+          class="w-full bg-brand-900 hover:bg-brand-800 text-white font-semibold py-3 rounded-xl shadow-sm shadow-brand-900/20 transition flex items-center justify-center gap-2 text-sm">
+          <span>Sign In to Dashboard</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Main App -->
-  <div id="app-shell" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
-    <!-- Top Header -->
-    <header class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <h1 class="text-xl font-bold text-slate-900">HB Stress Free Retire</h1>
-          <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-200">PRD v2.1 · Health Insurance</span>
-          <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">IRDAI: MBHMAN01187319</span>
-        </div>
-        <p class="text-xs text-slate-500 mt-1">Sachin Pereira · WhatsApp Outbound Campaign &amp; Conversational AI Assistant</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <span id="header-status-pill" class="text-xs px-3 py-1.5 rounded-full font-medium bg-amber-50 text-amber-800 border border-amber-200">Checking status...</span>
-        <button onclick="logout()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Logout</button>
-      </div>
-    </header>
+  <!-- Main Workspace Shell -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-30 lg:hidden"></div>
 
-    <!-- Nav Tabs -->
-    <nav class="flex flex-wrap gap-2 mb-6">
-      <button data-tab="overview" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900 text-white">Overview &amp; Checklist</button>
-      <button data-tab="batches" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Contacts &amp; Batches</button>
-      <button data-tab="campaigns" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Campaigns &amp; Templates</button>
-      <button data-tab="leads" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Leads CRM &amp; Export</button>
-      <button data-tab="simulator" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">WhatsApp QA Simulator</button>
-      <button data-tab="settings" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">KB &amp; Settings</button>
-    </nav>
-
-    <!-- TAB 1: Overview -->
-    <section id="tab-overview" class="tab-panel space-y-6">
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">Total Contacts</div>
-          <div id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-brand-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
+      <!-- Brand Header -->
+      <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white font-extrabold flex items-center justify-center shadow-inner shrink-0 text-sm">HB</div>
+          <div class="min-w-0">
+            <div class="font-bold text-white text-sm truncate">HB Stress Free Retire</div>
+            <div class="text-[11px] text-blue-200/80 truncate">Niva Bupa Health CRM</div>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">Engaged</div>
-          <div id="kpi-engaged" class="text-2xl font-bold text-blue-700 mt-1">0</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">Handed Off</div>
-          <div id="kpi-handedoff" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">Opted Out (STOP)</div>
-          <div id="kpi-stopped" class="text-2xl font-bold text-rose-600 mt-1">0</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">Sent Today / Limit</div>
-          <div id="kpi-daily" class="text-2xl font-bold text-slate-900 mt-1">0 / 100</div>
-        </div>
+        <button onclick="closeMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold text-slate-900 mb-4">Go-Live Readiness Checklist</h2>
-          <div id="readiness-list" class="space-y-3 text-sm"></div>
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin">
+        <div>
+          <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-blue-300/60">Campaign Workspace</div>
+          <div class="space-y-1">
+            <button data-tab="overview" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white shadow-sm">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+              <span>Overview &amp; Funnel</span>
+            </button>
+            <button data-tab="batches" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Contacts &amp; Batches</span>
+            </button>
+            <button data-tab="campaigns" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              <span>Campaigns &amp; Templates</span>
+            </button>
+            <button data-tab="leads" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+              <span>Leads CRM &amp; Export</span>
+            </button>
+          </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold text-slate-900 mb-3">Meta Webhook Setup Details</h2>
-          <p class="text-xs text-slate-500 mb-4">Paste these in Meta Developer Portal → WhatsApp → Configuration when connecting live WhatsApp:</p>
-          <div class="space-y-3 text-sm">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Callback URL</label>
-              <input id="webhook-url-display" readonly class="w-full px-3 py-2 bg-slate-100 rounded-lg border border-slate-200 font-mono text-xs" />
+
+        <div>
+          <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-blue-300/60">QA &amp; Configuration</div>
+          <div class="space-y-1">
+            <button data-tab="simulator" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              <span>WhatsApp QA Simulator</span>
+            </button>
+            <button data-tab="settings" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Setup &amp; Knowledge Base</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Advisor Footer Card -->
+      <div class="p-4 border-t border-white/10 space-y-3 bg-slate-950/20">
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-blue-200/80 font-medium">Advisor Profile</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">PRD v2.1</span>
+          </div>
+          <div class="text-xs font-semibold text-white mt-1">Sachin Pereira</div>
+          <div class="text-[11px] font-mono text-blue-200/70 mt-0.5">IRDAI: MBHMAN01187319</div>
+        </div>
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="openMobileSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="min-w-0">
+              <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Overview &amp; Funnel</h2>
+              <p id="page-subtitle" class="text-xs text-slate-500 truncate">Real-time health insurance campaign performance &amp; channel diagnostics</p>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Verify Token</label>
-              <input id="verify-token-display" readonly class="w-full px-3 py-2 bg-slate-100 rounded-lg border border-slate-200 font-mono text-xs" />
+          </div>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button onclick="loadLiveWhatsAppStatus(true)" id="header-live-pill"
+              class="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200/70 transition cursor-pointer"
+              title="Click to re-check live WhatsApp connection with Meta">
+              <span id="header-live-dot" class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span>
+              <span id="header-live-text">Checking WhatsApp...</span>
+            </button>
+            <div id="header-quota-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium bg-blue-50 text-brand-800 border border-blue-200/70">
+              <span>Sent Today:</span>
+              <strong id="header-quota-val" class="font-mono">0 / 100</strong>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Active Advisor Hand-Off Number</label>
-              <div id="handoff-display" class="px-3 py-2 bg-amber-50 text-amber-900 rounded-lg border border-amber-200 font-mono text-xs"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="flex-1 px-4 sm:px-8 py-6 max-w-7xl w-full mx-auto">
+
+        <!-- TAB 1: Overview & Funnel -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <!-- Live WhatsApp Channel Alert Banner -->
+          <div id="live-channel-banner" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div id="live-banner-icon" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 id="live-banner-title" class="text-sm font-bold text-slate-900">Checking Live Meta WhatsApp Channel...</h3>
+                  <span id="live-banner-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Checking</span>
+                </div>
+                <p id="live-banner-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Verifying live phone number status, WABA account health, and template approvals.</p>
+                <div id="live-banner-meta" class="mt-2 flex flex-wrap gap-2 text-[11px]"></div>
+              </div>
+            </div>
+            <button onclick="loadLiveWhatsAppStatus(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition shrink-0">
+              Re-check Live Status
+            </button>
+          </div>
+
+          <!-- Plain-English 3-Step Client Guide -->
+          <div class="grid md:grid-cols-3 gap-3.5">
+            <button onclick="switchTab('batches')" class="text-left group bg-white hover:border-brand-600/40 rounded-2xl border border-slate-200/90 p-4 shadow-sm transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Step 1 · Prepare Audience</span>
+                <span class="text-slate-400 group-hover:text-brand-600 transition text-xs font-semibold">Open →</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900">Upload Excel / CSV List</div>
+              <p class="text-xs text-slate-500 mt-1">Auto-formats Indian 91 numbers, removes duplicates, and creates safe 100-contact batches.</p>
+            </button>
+            <button onclick="switchTab('campaigns')" class="text-left group bg-white hover:border-brand-600/40 rounded-2xl border border-slate-200/90 p-4 shadow-sm transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Step 2 · Launch Outreach</span>
+                <span class="text-slate-400 group-hover:text-emerald-700 transition text-xs font-semibold">Open →</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900">Send Day 1 &amp; Day 2 Nudge</div>
+              <p class="text-xs text-slate-500 mt-1">Send batch-by-batch using approved templates while strictly respecting STOP opt-outs.</p>
+            </button>
+            <button onclick="switchTab('leads')" class="text-left group bg-white hover:border-brand-600/40 rounded-2xl border border-slate-200/90 p-4 shadow-sm transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Step 3 · Review &amp; Export</span>
+                <span class="text-slate-400 group-hover:text-indigo-700 transition text-xs font-semibold">Open →</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900">Track Qualified Leads</div>
+              <p class="text-xs text-slate-500 mt-1">View 9-question summaries, WhatsApp transcripts, and download clean 15-column Excel sheets.</p>
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Total Contacts</span>
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">#</span>
+              </div>
+              <div id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Deduplicated database</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Engaged Leads</span>
+                <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                </span>
+              </div>
+              <div id="kpi-engaged" class="text-3xl font-extrabold text-brand-700 mt-2 tracking-tight">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">In AI Q&amp;A conversation</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Handed Off</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <div id="kpi-handedoff" class="text-3xl font-extrabold text-emerald-700 mt-2 tracking-tight">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Ready for Sachin call</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Opted Out (STOP)</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                </span>
+              </div>
+              <div id="kpi-stopped" class="text-3xl font-extrabold text-rose-600 mt-2 tracking-tight">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Permanently blocked</div>
+            </div>
+
+            <div class="col-span-2 lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Sent Today / Cap</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">24h</span>
+              </div>
+              <div id="kpi-daily" class="text-2xl font-extrabold text-slate-900 mt-2 tracking-tight">0 / 100</div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+                <div id="kpi-daily-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: Contacts & Batches -->
-    <section id="tab-batches" class="tab-panel hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900 mb-1">Import &amp; Clean Contact List (.xlsx / .csv)</h2>
-        <p class="text-xs text-slate-500 mb-4">Automatically normalizes phones to <code>91XXXXXXXXXX</code>, removes invalid numbers &amp; duplicates, and assigns batches of <strong>100 contacts</strong> (<code>batch_1</code>, <code>batch_2</code>, ...).</p>
-        <form id="upload-form" class="flex flex-wrap items-center gap-3">
-          <input id="contacts-file" type="file" accept=".xlsx,.csv" required class="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-900 file:font-semibold hover:file:bg-blue-100" />
-          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-900 text-white text-sm font-semibold hover:bg-blue-800">Upload &amp; Segment</button>
-        </form>
-        <div id="upload-result" class="mt-4 hidden p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm"></div>
-      </div>
+          <!-- Funnel & Recent Activity -->
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Campaign Conversion Funnel</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Lead progression from uploaded contacts to qualified advisor hand-off</p>
+                </div>
+                <span id="funnel-conversion-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0% Handoff</span>
+              </div>
+              <div id="funnel-bars" class="space-y-4"></div>
+            </div>
 
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-base font-bold text-slate-900">Contact Batches</h2>
-          <button onclick="loadOverview()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Refresh</button>
-        </div>
-        <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
-            <tr>
-              <th class="py-2.5 pr-4">Batch Segment</th>
-              <th class="py-2.5 pr-4">Total</th>
-              <th class="py-2.5 pr-4">Day 1 Pending</th>
-              <th class="py-2.5 pr-4">Day 1 Sent</th>
-              <th class="py-2.5 pr-4">Day 2 Nudge Eligible</th>
-              <th class="py-2.5 pr-4">Engaged</th>
-              <th class="py-2.5 pr-4">Handed Off</th>
-              <th class="py-2.5">Opted Out</th>
-            </tr>
-          </thead>
-          <tbody id="batches-tbody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 3: Campaigns & Templates -->
-    <section id="tab-campaigns" class="tab-panel hidden space-y-6">
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h2 class="text-base font-bold text-slate-900">Run Outbound Batch Campaign</h2>
-          <p class="text-xs text-slate-500">Strict PRD Rule: Always target a specific batch segment (never "All Contacts"). Opted-out (<code>stop="yes"</code>) contacts are automatically excluded.</p>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Batch Segment</label>
-            <select id="campaign-segment" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></select>
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Recent Lead Activity</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Latest prospects interacting with AI assistant</p>
+                </div>
+                <button onclick="switchTab('leads')" class="text-xs font-semibold text-brand-600 hover:text-brand-800">View All →</button>
+              </div>
+              <div id="recent-activity-list" class="space-y-2.5 flex-1"></div>
+            </div>
           </div>
-          <label class="flex items-center gap-2 text-sm text-slate-700">
-            <input id="campaign-dry-run" type="checkbox" checked class="rounded border-slate-300" />
-            <span><strong>Dry Run Mode</strong> (Simulate sending without calling live Meta API)</span>
-          </label>
-          <label class="flex items-center gap-2 text-xs text-slate-600">
-            <input id="campaign-enforce-wait" type="checkbox" checked class="rounded border-slate-300" />
-            <span>Enforce next-day wait (12h+ after Day 1) before sending Day 2 Nudge</span>
-          </label>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button onclick="triggerCampaign('day1')" class="px-4 py-2 rounded-lg bg-blue-900 text-white text-sm font-semibold hover:bg-blue-800">Send Day 1 (health_unlimited_v1)</button>
-            <button onclick="triggerCampaign('day2')" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-600">Send Day 2 Nudge</button>
-          </div>
-          <div id="campaign-result" class="hidden p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono whitespace-pre-wrap"></div>
-        </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-slate-900">Meta Text-Only Templates</h2>
-            <button onclick="submitTemplatesToMeta()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">Submit Templates to Meta</button>
-          </div>
-          <p class="text-xs text-slate-500">Requires Sachin's wording sign-off + <code>WHATSAPP_WABA_ID</code> &amp; <code>WHATSAPP_ACCESS_TOKEN</code>.</p>
-          <div id="templates-preview" class="space-y-3 text-xs"></div>
-          <div id="template-submit-result" class="hidden p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono whitespace-pre-wrap"></div>
-        </div>
-      </div>
+          <!-- Go-Live Checklist & Quick Config Summary -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 mb-1">System Readiness Checklist</h3>
+              <p class="text-xs text-slate-500 mb-4">Server configuration &amp; knowledge base verification status</p>
+              <div id="readiness-list" class="divide-y divide-slate-100 text-sm"></div>
+            </div>
 
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-slate-900">Recent Campaign Send Logs</h2>
-          <button onclick="loadCampaignLogs()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Refresh Logs</button>
-        </div>
-        <table class="w-full text-xs text-left">
-          <thead class="uppercase text-slate-500 border-b border-slate-200">
-            <tr>
-              <th class="py-2 pr-4">Time</th>
-              <th class="py-2 pr-4">Phone</th>
-              <th class="py-2 pr-4">Segment</th>
-              <th class="py-2 pr-4">Template</th>
-              <th class="py-2 pr-4">Status</th>
-              <th class="py-2">Message ID / Error</th>
-            </tr>
-          </thead>
-          <tbody id="logs-tbody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 4: Leads CRM & Export -->
-    <section id="tab-leads" class="tab-panel hidden space-y-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="filter-q" type="text" placeholder="Search name, phone, city..." class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <select id="filter-segment" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
-            <option value="">All Segments</option>
-          </select>
-          <select id="filter-status" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
-            <option value="">All Statuses</option>
-            <option value="__empty__">(Not Replied Yet)</option>
-            <option value="Engaged">Engaged</option>
-            <option value="Handed off">Handed off</option>
-            <option value="Contacted">Contacted</option>
-            <option value="Quoted">Quoted</option>
-            <option value="Won">Won</option>
-            <option value="Lost">Lost</option>
-          </select>
-          <button onclick="loadLeads()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Filter</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <a id="export-xlsx-link" href="/api/leads/export/xlsx" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-600">Export .xlsx</a>
-          <a id="export-csv-link" href="/api/leads/export/csv" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold hover:bg-slate-100">Export .csv</a>
-        </div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-xs text-left">
-          <thead class="uppercase text-slate-500 border-b border-slate-200">
-            <tr>
-              <th class="py-2 pr-3">Name</th>
-              <th class="py-2 pr-3">Phone</th>
-              <th class="py-2 pr-3">Segment</th>
-              <th class="py-2 pr-3">Status</th>
-              <th class="py-2 pr-3">STOP</th>
-              <th class="py-2 pr-3">Members / Age / City</th>
-              <th class="py-2 pr-3">Condition / Lifestyle</th>
-              <th class="py-2">Transcript</th>
-            </tr>
-          </thead>
-          <tbody id="leads-tbody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 5: WhatsApp Simulator -->
-    <section id="tab-simulator" class="tab-panel hidden grid md:grid-cols-3 gap-6">
-      <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[640px] overflow-hidden">
-        <div class="bg-[#075E54] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sm">HB Stress Free Retire · AI Simulator</div>
-            <div class="text-[11px] text-emerald-100">Tests exact webhook + Gemini + 9-question flow + STOP + guardrails</div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 mb-1">Active Advisor &amp; Webhook Reference</h3>
+                <p class="text-xs text-slate-500 mb-4">Used automatically by the AI assistant on every qualified hand-off</p>
+                <div class="space-y-3 text-xs">
+                  <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Advisor Hand-Off Number</div>
+                      <div id="handoff-display" class="font-mono text-sm font-bold text-amber-950 mt-0.5">Loading...</div>
+                    </div>
+                    <button onclick="switchTab('settings')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold hover:bg-amber-50">Edit</button>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Webhook Callback URL</label>
+                    <div class="flex gap-2">
+                      <input id="webhook-url-display" readonly class="flex-1 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200 font-mono text-xs text-slate-700" />
+                      <button onclick="copyText('#webhook-url-display', 'Webhook URL copied')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700">Copy</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>AI Model: <strong>Gemini Conversational Engine</strong></span>
+                <button onclick="switchTab('simulator')" class="text-brand-600 font-semibold hover:underline">Test in Simulator →</button>
+              </div>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <input id="sim-name" type="text" value="Rahul" class="w-24 px-2 py-1 rounded text-xs text-slate-900" placeholder="Name" />
-            <input id="sim-phone" type="text" value="919876543210" class="w-32 px-2 py-1 rounded text-xs text-slate-900 font-mono" placeholder="91..." />
-            <button onclick="resetSimulator()" class="text-xs px-2.5 py-1 rounded bg-white/20 hover:bg-white/30">Reset Chat</button>
-          </div>
-        </div>
+        </section>
 
-        <div id="sim-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#ECE5DD]">
-          <div class="text-center text-xs text-slate-500 bg-white/80 rounded-lg py-2 px-3 mx-auto max-w-md">
-            Click <strong>YES</strong> or <strong>INTERESTED</strong> below (simulating Template reply) or type any message to start QA testing!
-          </div>
-        </div>
+        <!-- TAB 2: Contacts & Batches -->
+        <section id="tab-batches" class="tab-panel hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Import &amp; Segment Contact List</h3>
+                <p class="text-xs text-slate-500 mt-1">Upload an <code class="px-1 py-0.5 bg-slate-100 rounded">.xlsx</code> or <code class="px-1 py-0.5 bg-slate-100 rounded">.csv</code> contact sheet with Name and Phone columns.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 text-brand-800 font-medium border border-blue-200/70">91XXXXXXXXXX Auto-Normalize</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-medium border border-emerald-200/70">Auto Deduplication</span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">100 Contacts / Batch</span>
+              </div>
+            </div>
 
-        <div class="p-3 bg-slate-100 border-t border-slate-200 space-y-2">
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="previewSimTemplate(1)" class="text-xs px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 font-semibold hover:bg-blue-200">Show Day 1 Msg</button>
-            <button onclick="previewSimTemplate(2)" class="text-xs px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 font-semibold hover:bg-blue-200">Show Day 2 Nudge</button>
-            <button onclick="sendSimQuick('YES')" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold hover:bg-emerald-200">Tap YES</button>
-            <button onclick="sendSimQuick('INTERESTED')" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold hover:bg-emerald-200">Tap INTERESTED</button>
-            <button onclick="sendSimQuick('Stop')" class="text-xs px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 font-semibold hover:bg-rose-200">Tap Stop</button>
-            <button onclick="sendSimQuick('Which plan is best for me?')" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 hover:bg-amber-200">QA: Which plan is best?</button>
-            <button onclick="sendSimQuick('Tell me about ReAssure 2.0')" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 hover:bg-amber-200">QA: ReAssure 2.0</button>
-            <button onclick="sendSimQuick('My claim was rejected')" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 hover:bg-amber-200">QA: Claim rejected</button>
+            <form id="upload-form" class="space-y-4">
+              <label id="dropzone" for="contacts-file" class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand-600 bg-slate-50/60 hover:bg-blue-50/30 p-7 cursor-pointer transition text-center">
+                <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center mb-2.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                </div>
+                <span id="selected-file-label" class="text-sm font-semibold text-slate-800">Click to select Excel (.xlsx) or CSV file, or drag &amp; drop here</span>
+                <span class="text-xs text-slate-400 mt-1">Existing phone numbers are safely skipped without resetting active conversations</span>
+                <input id="contacts-file" type="file" accept=".xlsx,.csv" required class="hidden" />
+              </label>
+              <div class="flex items-center justify-end">
+                <button id="upload-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">
+                  Upload &amp; Create Batches
+                </button>
+              </div>
+            </form>
+            <div id="upload-result" class="mt-4 hidden p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-emerald-950"></div>
           </div>
-          <form id="sim-form" class="flex gap-2">
-            <input id="sim-input" type="text" required placeholder="Type prospect message (English, Hindi, Kannada, Hinglish)..."
-              class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-            <button id="sim-send-btn" type="submit" class="px-5 py-2 rounded-xl bg-[#075E54] text-white text-sm font-semibold hover:bg-[#064e46]">Send</button>
-          </form>
-        </div>
-      </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-[640px] overflow-y-auto">
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Live CRM Extraction State</h3>
-        <div id="sim-state-panel" class="space-y-2 text-xs text-slate-600">
-          <p class="text-slate-400">Start chatting to see extracted fields update in real time.</p>
-        </div>
-      </div>
-    </section>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Contact Batches</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Contacts are strictly grouped into 100-lead batches for safe WhatsApp delivery</p>
+              </div>
+              <button onclick="loadOverview()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">Refresh</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50 border-y border-slate-200">
+                  <tr>
+                    <th class="py-3 px-3">Batch</th>
+                    <th class="py-3 px-3">Total</th>
+                    <th class="py-3 px-3">Day 1 Progress</th>
+                    <th class="py-3 px-3">Day 2 Nudge Ready</th>
+                    <th class="py-3 px-3">Engaged</th>
+                    <th class="py-3 px-3">Handed Off</th>
+                    <th class="py-3 px-3">STOP</th>
+                    <th class="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="batches-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-    <!-- TAB 6: KB & Settings -->
-    <section id="tab-settings" class="tab-panel hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-2xl">
-        <h2 class="text-base font-bold text-slate-900 mb-4">Runtime Configuration</h2>
-        <form id="settings-form" class="space-y-4 text-sm">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Advisor Hand-Off Phone Number</label>
-            <input id="set-handoff" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono" />
-            <p class="text-xs text-slate-500 mt-1">Keep as <code>[Advisor Hand-Off Number]</code> until Sachin provides the confirmed hand-off number.</p>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Daily Outbound Limit (Week 1: 100 · Max Meta Cap: 250)</label>
-            <input id="set-daily-limit" type="number" min="1" max="250" class="w-40 px-3 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-900 text-white font-semibold hover:bg-blue-800">Save Settings</button>
-          <span id="settings-saved-msg" class="ml-3 text-xs text-emerald-700 hidden">Saved!</span>
-        </form>
-      </div>
+        <!-- TAB 3: Campaigns & Templates -->
+        <section id="tab-campaigns" class="tab-panel hidden space-y-6">
+          <div class="grid lg:grid-cols-12 gap-6">
+            <!-- Launcher -->
+            <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Launch Batch Campaign</h3>
+                <p class="text-xs text-slate-500 mt-1">PRD Guardrail: Campaigns always target a single 100-contact batch (never "All Contacts") and exclude <code class="px-1 bg-slate-100 rounded">STOP</code> contacts.</p>
+              </div>
 
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">KB 1: Niva Bupa Facts (v1.1)</h3>
-            <button onclick="saveKB('niva_bupa')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Save KB 1</button>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Target Batch Segment</label>
+                <select id="campaign-segment" onchange="updateBatchPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
+                <div id="campaign-batch-preview" class="mt-2.5 grid grid-cols-4 gap-2 text-center text-[11px]"></div>
+              </div>
+
+              <div id="mode-card" class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/70 space-y-2.5 transition">
+                <label class="flex items-start gap-2.5 text-sm text-slate-800 cursor-pointer">
+                  <input id="campaign-dry-run" type="checkbox" checked onchange="syncCampaignModeUI()" class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-600" />
+                  <div>
+                    <div class="font-semibold text-slate-900">Dry Run Mode (Recommended for QA)</div>
+                    <div class="text-xs text-slate-600">Simulates eligible sends cleanly in logs without calling live WhatsApp API.</div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer pt-1 border-t border-slate-200/70">
+                  <input id="campaign-enforce-wait" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-brand-600" />
+                  <span>Enforce next-day wait (12h+ after Day 1) before sending Day 2 Nudge</span>
+                </label>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button onclick="requestCampaignSend('day1')" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">
+                  Send Day 1 (health_unlimited_v1)
+                </button>
+                <button onclick="requestCampaignSend('day2')" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition">
+                  Send Day 2 Nudge
+                </button>
+              </div>
+
+              <div id="campaign-result" class="hidden p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-xs font-mono whitespace-pre-wrap overflow-x-auto"></div>
+            </div>
+
+            <!-- Templates Preview -->
+            <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Meta WhatsApp Templates</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Approved text-only outbound messages with live Meta review status</p>
+                </div>
+                <button onclick="submitTemplatesToMeta()" class="text-xs px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
+                  Submit / Sync to Meta
+                </button>
+              </div>
+              <div id="templates-preview" class="space-y-3.5"></div>
+              <div id="template-submit-result" class="hidden p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono whitespace-pre-wrap overflow-x-auto"></div>
+            </div>
           </div>
-          <textarea id="kb-niva-text" rows="16" class="w-full p-3 rounded-lg border border-slate-300 font-mono text-xs"></textarea>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">KB 2: HB Stress Free Retire Training</h3>
-            <button onclick="saveKB('training')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Save KB 2</button>
+
+          <!-- Send Logs -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Recent Campaign Send Logs</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Latest 100 outbound attempts (both Dry Run and Live sends)</p>
+              </div>
+              <button onclick="loadCampaignLogs()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">Refresh Logs</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-y border-slate-200">
+                  <tr>
+                    <th class="py-2.5 px-3">Timestamp (UTC)</th>
+                    <th class="py-2.5 px-3">Phone</th>
+                    <th class="py-2.5 px-3">Segment</th>
+                    <th class="py-2.5 px-3">Template</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3">Message ID / Details</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
-          <textarea id="kb-training-text" rows="16" class="w-full p-3 rounded-lg border border-slate-300 font-mono text-xs"></textarea>
-        </div>
-      </div>
-    </section>
+        </section>
+
+        <!-- TAB 4: Leads CRM & Export -->
+        <section id="tab-leads" class="tab-panel hidden space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <div class="relative min-w-[210px] flex-1 max-w-xs">
+                <input id="filter-q" type="text" placeholder="Search name, phone, city..." onkeydown="if(event.key==='Enter') loadLeads()"
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              </div>
+              <select id="filter-segment" onchange="loadLeads()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="">All Segments</option>
+              </select>
+              <select id="filter-status" onchange="loadLeads()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="">All Statuses</option>
+                <option value="__empty__">Not Replied Yet</option>
+                <option value="Engaged">Engaged</option>
+                <option value="Handed off">Handed off</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Quoted">Quoted</option>
+                <option value="Won">Won</option>
+                <option value="Lost">Lost</option>
+              </select>
+              <button onclick="loadLeads()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Filter</button>
+              <span id="leads-count-label" class="text-xs font-medium text-slate-500 ml-1"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <a id="export-xlsx-link" href="/api/leads/export/xlsx" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Export Excel (.xlsx)</span>
+              </a>
+              <a id="export-csv-link" href="/api/leads/export/csv" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">.csv</a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">Lead / Contact</th>
+                    <th class="py-3 px-3">Batch</th>
+                    <th class="py-3 px-3">CRM Status</th>
+                    <th class="py-3 px-3">Opt-Out</th>
+                    <th class="py-3 px-3">Coverage &amp; Location</th>
+                    <th class="py-3 px-3">Health &amp; Lifestyle</th>
+                    <th class="py-3 px-4 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody id="leads-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: WhatsApp QA Simulator -->
+        <section id="tab-simulator" class="tab-panel hidden grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col h-[670px] overflow-hidden">
+            <!-- WhatsApp Top Bar -->
+            <div class="bg-[#075E54] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-500/30 border border-white/20 flex items-center justify-center font-bold text-sm">HB</div>
+                <div>
+                  <div class="font-bold text-sm">HB Stress Free Retire · AI QA Simulator</div>
+                  <div class="text-[11px] text-emerald-100/90">Live Gemini flow · 9-Question Screener · STOP Guardrail</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="sim-name" type="text" value="Rahul" class="w-24 px-2.5 py-1.5 rounded-lg text-xs text-slate-900 font-medium" placeholder="Name" />
+                <input id="sim-phone" type="text" value="919876543210" class="w-32 px-2.5 py-1.5 rounded-lg text-xs text-slate-900 font-mono" placeholder="91..." />
+                <button onclick="resetSimulator()" class="text-xs px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 font-semibold transition">Reset Chat</button>
+              </div>
+            </div>
+
+            <!-- Chat Window -->
+            <div id="sim-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 wa-bg scrollbar-thin">
+              <div class="text-center text-xs text-slate-600 bg-white/90 shadow-sm rounded-xl py-2.5 px-4 mx-auto max-w-md border border-slate-200/60">
+                Tap <strong>YES</strong> or <strong>INTERESTED</strong> below (simulating template button click), or type any prospect message to test.
+              </div>
+            </div>
+
+            <!-- Quick QA Chips + Input -->
+            <div class="p-3.5 bg-slate-100 border-t border-slate-200 space-y-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="previewSimTemplate(1)" class="text-[11px] px-2.5 py-1 rounded-full bg-blue-100 text-brand-900 font-semibold hover:bg-blue-200 transition">Preview Day 1</button>
+                <button onclick="previewSimTemplate(2)" class="text-[11px] px-2.5 py-1 rounded-full bg-blue-100 text-brand-900 font-semibold hover:bg-blue-200 transition">Preview Day 2</button>
+                <button onclick="sendSimQuick('YES')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold hover:bg-emerald-200 transition">Tap YES</button>
+                <button onclick="sendSimQuick('INTERESTED')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold hover:bg-emerald-200 transition">Tap INTERESTED</button>
+                <button onclick="sendSimQuick('Stop')" class="text-[11px] px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 font-semibold hover:bg-rose-200 transition">Tap Stop</button>
+                <button onclick="sendSimQuick('Which plan is best for me?')" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-medium hover:bg-amber-200 transition">QA: Best Plan?</button>
+                <button onclick="sendSimQuick('Tell me about ReAssure 2.0')" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-medium hover:bg-amber-200 transition">QA: ReAssure 2.0</button>
+                <button onclick="sendSimQuick('My claim was rejected')" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-medium hover:bg-amber-200 transition">QA: Claim Rejected</button>
+              </div>
+              <form id="sim-form" class="flex gap-2">
+                <input id="sim-input" type="text" required placeholder="Type message (English, Hindi, Hinglish, Kannada)..."
+                  class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#075E54]" />
+                <button id="sim-send-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#075E54] hover:bg-[#064e46] text-white text-sm font-semibold transition">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Real-Time Extraction Inspector -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 h-[670px] overflow-y-auto scrollbar-thin flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Qualification Tracker</h3>
+              <span id="sim-progress-label" class="text-xs font-mono font-bold text-brand-700 bg-blue-50 px-2 py-0.5 rounded-full">0 / 9</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+              <div id="sim-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="sim-state-panel" class="space-y-1.5 text-xs text-slate-600 flex-1">
+              <p class="text-slate-400">Start chatting to see CRM fields &amp; workflow flags extract in real time.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Setup & Knowledge Base -->
+        <section id="tab-settings" class="tab-panel hidden space-y-6">
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Advisor Settings -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-1">Campaign &amp; Advisor Settings</h3>
+              <p class="text-xs text-slate-500 mb-5">Update Sachin's hand-off phone number and daily outbound WhatsApp limit.</p>
+              <form id="settings-form" class="space-y-4 text-sm">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Advisor Hand-Off Phone Number</label>
+                  <input id="set-handoff" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+                  <p class="text-xs text-slate-500 mt-1">Shared with prospects at Step 3 after completing all 9 screening questions.</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Daily Outbound Send Cap (Max Meta Cap: 250)</label>
+                  <input id="set-daily-limit" type="number" min="1" max="250" class="w-44 px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-semibold text-sm transition">
+                  Save Configuration
+                </button>
+              </form>
+            </div>
+
+            <!-- Webhook & API Setup Details -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 mb-1">WhatsApp Webhook Integration</h3>
+                <p class="text-xs text-slate-500">Use these details when configuring incoming messages in AutomationLabs / Meta Portal.</p>
+              </div>
+              <div class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Callback URL</label>
+                  <div class="flex gap-2">
+                    <input id="settings-webhook-url" readonly class="flex-1 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs" />
+                    <button type="button" onclick="copyText('#settings-webhook-url', 'Callback URL copied')" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold">Copy</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Verify Token</label>
+                  <div class="flex gap-2">
+                    <input id="settings-verify-token" readonly class="flex-1 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs" />
+                    <button type="button" onclick="copyText('#settings-verify-token', 'Verify Token copied')" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold">Copy</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Configured Business Phone</label>
+                  <input id="settings-business-phone" readonly class="w-full px-3 py-2 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Knowledge Base Protection Notice + Editors -->
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-xs text-amber-900">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <div>
+              <strong class="font-bold">Advanced Knowledge Base Files:</strong> The AI assistant grounds every product FAQ answer strictly in these two documents. Edit only when Niva Bupa product facts or official compliance guidelines change.
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-900">KB 1: Niva Bupa Facts (v1.1)</h4>
+                <button onclick="saveKB('niva_bupa')" class="text-xs px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">Save KB 1</button>
+              </div>
+              <textarea id="kb-niva-text" rows="15" class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-900">KB 2: HB Stress Free Retire Training</h4>
+                <button onclick="saveKB('training')" class="text-xs px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">Save KB 2</button>
+              </div>
+              <textarea id="kb-training-text" rows="15" class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <!-- Chatlog Modal -->
-  <div id="chatlog-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="modal-lead-title" class="font-bold text-slate-900">Transcript</h3>
-        <button onclick="closeModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+  <!-- Split-View WhatsApp Transcript & Lead Profile Modal -->
+  <div id="chatlog-modal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-[2px] z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="modal-lead-title" class="font-bold text-slate-900 text-base">Lead Transcript</h3>
+          <p id="modal-lead-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyModalTranscript()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-slate-700">Copy Transcript</button>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-900 font-bold flex items-center justify-center">✕</button>
+        </div>
       </div>
-      <pre id="modal-chatlog-body" class="p-5 overflow-y-auto text-xs font-mono whitespace-pre-wrap text-slate-700 bg-slate-50 flex-1"></pre>
+
+      <!-- Modal Split Body -->
+      <div class="flex-1 grid md:grid-cols-12 min-h-0 overflow-hidden">
+        <!-- WhatsApp Bubbles -->
+        <div id="modal-chat-bubbles" class="md:col-span-7 wa-bg p-5 overflow-y-auto space-y-3 scrollbar-thin min-h-[300px]"></div>
+
+        <!-- Lead 9-Question Qualification Profile -->
+        <div class="md:col-span-5 bg-white border-t md:border-t-0 md:border-l border-slate-200 p-5 overflow-y-auto scrollbar-thin">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">9-Question Screening Summary</h4>
+          <div id="modal-profile-fields" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Campaign Send Confirmation Modal -->
+  <div id="confirm-campaign-modal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-6 space-y-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Confirm LIVE WhatsApp Send</h3>
+        <p id="confirm-campaign-text" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-sm font-semibold text-slate-700">Cancel</button>
+        <button id="confirm-campaign-go-btn" onclick="confirmCampaignSend()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm">Yes, Send Live Messages</button>
+      </div>
     </div>
   </div>
 
@@ -347,11 +756,70 @@
     const qs = (sel) => document.querySelector(sel);
     const qsa = (sel) => Array.from(document.querySelectorAll(sel));
 
+    const TAB_META = {
+      overview: ["Overview & Funnel", "Real-time health insurance campaign performance & live channel status"],
+      batches: ["Contacts & Batches", "Import contact sheets and segment cleanly into 100-lead batches"],
+      campaigns: ["Campaigns & Templates", "Launch compliant Day 1 & Day 2 Nudge campaigns and check template approvals"],
+      leads: ["Leads CRM & Export", "Review qualified health insurance prospects, inspect chats, and export reports"],
+      simulator: ["WhatsApp QA Simulator", "Test exact Gemini AI qualification flow, STOP opt-out, and handoff rules"],
+      settings: ["Setup & Knowledge Base", "Configure advisor hand-off number, daily send caps, webhooks, and KB docs"],
+    };
+
+    window._batchesCache = [];
+    window._liveStatusCache = null;
+    window._activeModalChatlog = "";
+    window._pendingCampaignKind = null;
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(message, type = "success") {
+      const container = qs("#toast-container");
+      const toast = document.createElement("div");
+      const palette = type === "error"
+        ? "bg-rose-900 text-white border-rose-700"
+        : type === "info"
+        ? "bg-slate-900 text-white border-slate-700"
+        : "bg-emerald-800 text-white border-emerald-600";
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-3 transition-all ${palette}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4000);
+    }
+
+    function togglePasswordVisibility() {
+      const inp = qs("#login-password");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function openMobileSidebar() {
+      qs("#app-sidebar").classList.remove("-translate-x-full");
+      qs("#sidebar-backdrop").classList.remove("hidden");
+    }
+
+    function closeMobileSidebar() {
+      qs("#app-sidebar").classList.add("-translate-x-full");
+      qs("#sidebar-backdrop").classList.add("hidden");
+    }
+
+    async function copyText(selector, successMsg) {
+      const el = qs(selector);
+      const val = el ? (el.value || el.textContent || "").trim() : "";
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast(successMsg || "Copied to clipboard", "info");
+      } catch {
+        showToast("Please copy manually", "error");
+      }
+    }
+
     async function api(url, opts = {}) {
       const res = await fetch(url, { credentials: "same-origin", ...opts });
       if (res.status === 401 && !url.includes("/api/auth/")) {
         showLogin();
-        throw new Error("Unauthorized");
+        throw new Error("Session expired. Please sign in again.");
       }
       const text = await res.text();
       let data = {};
@@ -373,6 +841,8 @@
     qs("#login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       qs("#login-error").classList.add("hidden");
+      const btn = qs("#login-submit-btn");
+      btn.disabled = true;
       try {
         await api("/api/auth/login", {
           method: "POST",
@@ -384,6 +854,8 @@
       } catch (err) {
         qs("#login-error").textContent = err.message;
         qs("#login-error").classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -392,108 +864,369 @@
       showLogin();
     }
 
-    qsa(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        qsa(".tab-btn").forEach((b) => {
-          b.className = "tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100";
-        });
-        btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900 text-white";
-        qsa(".tab-panel").forEach((p) => p.classList.add("hidden"));
-        qs(`#tab-${target}`).classList.remove("hidden");
-
-        if (target === "leads") loadLeads();
-        if (target === "campaigns") { loadTemplates(); loadCampaignLogs(); }
-        if (target === "settings") loadSettingsAndKB();
+    function switchTab(target) {
+      qsa(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === target;
+        b.className = active
+          ? "tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white shadow-sm"
+          : "tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white transition";
       });
+      qsa(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      const panel = qs(`#tab-${target}`);
+      if (panel) panel.classList.remove("hidden");
+
+      const meta = TAB_META[target] || ["Dashboard", ""];
+      qs("#page-title").textContent = meta[0];
+      qs("#page-subtitle").textContent = meta[1];
+      closeMobileSidebar();
+
+      if (target === "leads") loadLeads();
+      if (target === "campaigns") { loadTemplates(); loadCampaignLogs(); updateBatchPreview(); }
+      if (target === "settings") loadSettingsAndKB();
+    }
+
+    qsa(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function statusBadgeHtml(status, stopVal) {
+      if (String(stopVal || "").toLowerCase() === "yes") {
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">STOP</span>`;
+      }
+      const s = status || "";
+      const map = {
+        "Handed off": "bg-emerald-100 text-emerald-800",
+        "Engaged": "bg-blue-100 text-blue-800",
+        "Contacted": "bg-indigo-100 text-indigo-800",
+        "Quoted": "bg-violet-100 text-violet-800",
+        "Won": "bg-emerald-200 text-emerald-900",
+        "Lost": "bg-slate-200 text-slate-700",
+      };
+      const cls = map[s] || "bg-slate-100 text-slate-600";
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}">${escapeHtml(s || "Not Replied")}</span>`;
+    }
+
+    async function loadLiveWhatsAppStatus(manual = false) {
+      const pill = qs("#header-live-pill");
+      const dot = qs("#header-live-dot");
+      const pillText = qs("#header-live-text");
+      if (manual) {
+        pillText.textContent = "Checking Meta...";
+        dot.className = "w-2 h-2 rounded-full bg-slate-400 animate-pulse";
+      }
+
+      try {
+        const data = await api("/api/whatsapp/live-status");
+        window._liveStatusCache = data;
+        renderLiveChannelStatus(data);
+        if (manual) showToast("Live Meta WhatsApp status refreshed", "info");
+      } catch (err) {
+        pillText.textContent = "Status Check Unavailable";
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        pill.className = "inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer";
+      }
+    }
+
+    function renderLiveChannelStatus(data) {
+      const phone = data.phone || {};
+      const waba = data.waba || {};
+      const pill = qs("#header-live-pill");
+      const dot = qs("#header-live-dot");
+      const pillText = qs("#header-live-text");
+
+      const banner = qs("#live-channel-banner");
+      const icon = qs("#live-banner-icon");
+      const title = qs("#live-banner-title");
+      const badge = qs("#live-banner-badge");
+      const desc = qs("#live-banner-desc");
+      const meta = qs("#live-banner-meta");
+
+      if (!data.configured) {
+        pillText.textContent = "WhatsApp Keys Not Set";
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        pill.className = "inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition cursor-pointer";
+        banner.className = "rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4";
+        icon.className = "w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0";
+        title.textContent = "Staging Mode · Simulator Active";
+        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900";
+        badge.textContent = "Pending Keys";
+        desc.textContent = "Configure WhatsApp Phone Number ID & Access Token to send live WhatsApp messages.";
+        meta.innerHTML = "";
+        return;
+      }
+
+      if (phone.ok) {
+        pillText.textContent = `WhatsApp Live · ${phone.display_phone_number}`;
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        pill.className = "inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer";
+
+        banner.className = "rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4";
+        icon.className = "w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0";
+        title.textContent = `WhatsApp Channel Connected (${phone.display_phone_number})`;
+        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900";
+        badge.textContent = phone.status || "CONNECTED";
+        desc.textContent = `Verified Name: ${phone.verified_name || "Active"} · Quality Rating: ${phone.quality_rating || "GOOD"}`;
+      } else {
+        pillText.textContent = "WhatsApp Number Disconnected (NA)";
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        pill.className = "inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer";
+
+        banner.className = "rounded-2xl border border-rose-200 bg-rose-50/70 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4";
+        icon.className = "w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0";
+        title.textContent = `WhatsApp Number Attention Required (${phone.display_phone_number || data.phone_number_id})`;
+        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900";
+        badge.textContent = phone.status === "DELETED_OR_MISSING" ? "Deleted / Missing on Meta" : "Connection Error";
+        desc.textContent = phone.error || "This phone number is currently missing or disconnected in Meta WhatsApp Manager.";
+      }
+
+      const chips = [];
+      if (waba.ok) {
+        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-medium">WABA: <strong>${escapeHtml(waba.name || waba.id)}</strong> (${escapeHtml(waba.business_verification_status || "verified")})</span>`);
+        if (waba.can_send_message) {
+          chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-medium">WABA Health: <strong>${escapeHtml(waba.can_send_message)}</strong></span>`);
+        }
+      }
+      const tpls = data.templates || {};
+      Object.values(tpls).forEach((t) => {
+        const cls = t.status === "APPROVED" ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+          : t.status === "PENDING" ? "bg-amber-100 text-amber-800 border-amber-200"
+          : "bg-slate-100 text-slate-700 border-slate-200";
+        chips.push(`<span class="px-2.5 py-1 rounded-lg border font-mono ${cls}">${escapeHtml(t.name)}: <strong>${escapeHtml(t.status)}</strong></span>`);
+      });
+      meta.innerHTML = chips.join("");
+
+      if (qs("#templates-preview").innerHTML.trim()) {
+        loadTemplates();
+      }
     }
 
     async function loadOverview() {
       const data = await api("/api/overview");
       const m = data.metrics;
       const r = data.readiness;
+      window._batchesCache = data.batches || [];
 
       qs("#kpi-total").textContent = m.total_leads;
       qs("#kpi-engaged").textContent = m.engaged;
       qs("#kpi-handedoff").textContent = m.handed_off;
       qs("#kpi-stopped").textContent = m.opted_out;
       qs("#kpi-daily").textContent = `${m.sent_today} / ${m.daily_limit}`;
+      qs("#header-quota-val").textContent = `${m.sent_today} / ${m.daily_limit}`;
+      const dailyPct = Math.min(100, Math.round((m.sent_today / Math.max(1, m.daily_limit)) * 100));
+      qs("#kpi-daily-bar").style.width = `${dailyPct}%`;
 
-      const pill = qs("#header-status-pill");
-      if (r.gemini_configured && r.whatsapp_configured) {
-        pill.textContent = "Live: Gemini + WhatsApp Ready";
-        pill.className = "text-xs px-3 py-1.5 rounded-full font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
-      } else {
-        pill.textContent = "Staging: Simulator Ready (Add Keys to Go Live)";
-        pill.className = "text-xs px-3 py-1.5 rounded-full font-medium bg-amber-50 text-amber-800 border border-amber-200";
-      }
+      // Funnel visualization
+      const total = Math.max(0, m.total_leads);
+      const handoffRate = total ? Math.round((m.handed_off / total) * 100) : 0;
+      qs("#funnel-conversion-badge").textContent = `${handoffRate}% Handoff Rate`;
+      const steps = [
+        ["Contacts Imported", total, "bg-slate-700", total ? 100 : 0],
+        ["Day 1 Template Sent", m.day1_sent_count || 0, "bg-brand-600", total ? Math.round(((m.day1_sent_count || 0) / total) * 100) : 0],
+        ["Day 2 Nudge Sent", m.nudge_sent_count || 0, "bg-indigo-500", total ? Math.round(((m.nudge_sent_count || 0) / total) * 100) : 0],
+        ["Engaged in AI Screening", m.engaged, "bg-sky-600", total ? Math.round((m.engaged / total) * 100) : 0],
+        ["Handed Off to Sachin", m.handed_off, "bg-emerald-600", total ? Math.round((m.handed_off / total) * 100) : 0],
+      ];
+      qs("#funnel-bars").innerHTML = steps.map(([label, val, barCls, pct]) => `
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-slate-700">${escapeHtml(label)}</span>
+            <span class="font-mono text-slate-600"><strong>${val}</strong> <span class="text-slate-400">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${barCls} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `).join("");
 
+      // Recent Activity
+      const recent = data.recent_activity || [];
+      qs("#recent-activity-list").innerHTML = recent.length ? recent.map((item) => `
+        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.name)} <span class="font-mono font-normal text-slate-500">· ${escapeHtml(item.phone)}</span></div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(item.segment)}${item.city ? " · " + escapeHtml(item.city) : ""}</div>
+          </div>
+          ${statusBadgeHtml(item.leadsstatus, item.stop)}
+        </div>
+      `).join("") : `<div class="py-10 text-center text-xs text-slate-400">No lead activity recorded yet. Try the WhatsApp QA Simulator or run a campaign!</div>`;
+
+      // Readiness checklist
       const items = [
         ["Knowledge Base 1 (Niva Bupa v1.1)", r.kb_niva_bupa_loaded],
         ["Knowledge Base 2 (HB Stress Free Retire Training)", r.kb_training_loaded],
-        ["Google Gemini API Key Configured", r.gemini_configured],
-        ["Meta WhatsApp Cloud API Configured", r.whatsapp_configured],
-        ["Meta WABA ID Configured (for Template Submit)", r.waba_configured],
-        ["Advisor Hand-Off Phone Number Added", r.handoff_number_set],
+        ["Google Gemini Conversational AI Key", r.gemini_configured],
+        ["WhatsApp API Credentials Present", r.whatsapp_configured],
+        ["WhatsApp Business Account (WABA ID)", r.waba_configured],
+        ["Sachin Advisor Hand-Off Number Set", r.handoff_number_set],
       ];
       qs("#readiness-list").innerHTML = items.map(([label, ok]) => `
-        <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-          <span>${escapeHtml(label)}</span>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+        <div class="flex items-center justify-between py-2.5">
+          <span class="text-slate-700 font-medium text-xs">${escapeHtml(label)}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
             ${ok ? "Ready" : "Pending"}
           </span>
         </div>
       `).join("");
 
-      qs("#webhook-url-display").value = `${window.location.origin}/webhook`;
-      qs("#verify-token-display").value = r.webhook_verify_token;
+      const webhookUrl = `${window.location.origin}/webhook`;
+      qs("#webhook-url-display").value = webhookUrl;
       qs("#handoff-display").textContent = r.handoff_number;
+      if (qs("#settings-webhook-url")) qs("#settings-webhook-url").value = webhookUrl;
+      if (qs("#settings-verify-token")) qs("#settings-verify-token").value = r.webhook_verify_token || "";
+      if (qs("#settings-business-phone")) qs("#settings-business-phone").value = r.business_phone || "Not configured";
 
-      const batches = data.batches || [];
-      qs("#batches-tbody").innerHTML = batches.length ? batches.map((b) => `
-        <tr>
-          <td class="py-2.5 pr-4 font-mono font-semibold text-blue-900">${escapeHtml(b.segment)}</td>
-          <td class="py-2.5 pr-4">${b.total}</td>
-          <td class="py-2.5 pr-4">${b.day1_pending}</td>
-          <td class="py-2.5 pr-4">${b.day1_sent}</td>
-          <td class="py-2.5 pr-4">${b.nudge_eligible}</td>
-          <td class="py-2.5 pr-4">${b.engaged}</td>
-          <td class="py-2.5 pr-4">${b.handed_off}</td>
-          <td class="py-2.5">${b.opted_out}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="8" class="py-4 text-center text-slate-400">No contacts imported yet.</td></tr>`;
+      // Batches table
+      const batches = window._batchesCache;
+      qs("#batches-tbody").innerHTML = batches.length ? batches.map((b) => {
+        const sentPct = b.total ? Math.round((b.day1_sent / b.total) * 100) : 0;
+        return `
+        <tr class="hover:bg-slate-50/70 transition">
+          <td class="py-3 px-3 font-mono font-bold text-brand-800">${escapeHtml(b.segment)}</td>
+          <td class="py-3 px-3 font-semibold text-slate-900">${b.total}</td>
+          <td class="py-3 px-3 min-w-[150px]">
+            <div class="flex justify-between text-[11px] mb-1">
+              <span><strong>${b.day1_sent}</strong> sent</span>
+              <span class="text-slate-400">${b.day1_pending} pending</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-600 rounded-full" style="width: ${sentPct}%"></div>
+            </div>
+          </td>
+          <td class="py-3 px-3 font-medium text-slate-700">${b.nudge_eligible}</td>
+          <td class="py-3 px-3 font-semibold text-brand-700">${b.engaged}</td>
+          <td class="py-3 px-3 font-semibold text-emerald-700">${b.handed_off}</td>
+          <td class="py-3 px-3 font-semibold text-rose-600">${b.opted_out}</td>
+          <td class="py-3 px-3 text-right">
+            <button data-segment="${escapeHtml(b.segment)}" onclick="openBatchInCampaigns(this.dataset.segment)" class="text-xs px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-brand-800 font-semibold transition">Launch →</button>
+          </td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">No contacts uploaded yet. Upload your first Excel or CSV file above!</td></tr>`;
 
+      const prevSeg = qs("#campaign-segment").value;
       const segOptions = batches.map((b) => `<option value="${escapeHtml(b.segment)}">${escapeHtml(b.segment)} (${b.total} contacts)</option>`).join("");
-      qs("#campaign-segment").innerHTML = segOptions || `<option value="">No batches yet</option>`;
+      qs("#campaign-segment").innerHTML = segOptions || `<option value="">No batches available</option>`;
+      if (prevSeg && batches.some((b) => b.segment === prevSeg)) qs("#campaign-segment").value = prevSeg;
+
+      const prevFilterSeg = qs("#filter-segment").value;
       qs("#filter-segment").innerHTML = `<option value="">All Segments</option>` + batches.map((b) => `<option value="${escapeHtml(b.segment)}">${escapeHtml(b.segment)}</option>`).join("");
+      if (prevFilterSeg) qs("#filter-segment").value = prevFilterSeg;
+
+      updateBatchPreview();
     }
+
+    function openBatchInCampaigns(segment) {
+      switchTab("campaigns");
+      qs("#campaign-segment").value = segment;
+      updateBatchPreview();
+    }
+
+    function updateBatchPreview() {
+      const seg = qs("#campaign-segment").value;
+      const box = qs("#campaign-batch-preview");
+      const b = (window._batchesCache || []).find((x) => x.segment === seg);
+      if (!b) {
+        box.innerHTML = `<div class="col-span-4 py-2 px-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-400">Select or upload a contact batch first</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Day 1 Pending</div><div class="font-bold text-sm text-slate-900">${b.day1_pending}</div></div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Day 2 Ready</div><div class="font-bold text-sm text-emerald-700">${b.nudge_eligible}</div></div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Engaged</div><div class="font-bold text-sm text-brand-700">${b.engaged}</div></div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">STOP Skipped</div><div class="font-bold text-sm text-rose-600">${b.opted_out}</div></div>
+      `;
+    }
+
+    function syncCampaignModeUI() {
+      const dry = qs("#campaign-dry-run").checked;
+      const card = qs("#mode-card");
+      card.className = dry
+        ? "p-3.5 rounded-xl border border-blue-200 bg-blue-50/70 space-y-2.5 transition"
+        : "p-3.5 rounded-xl border border-amber-300 bg-amber-50/80 space-y-2.5 transition";
+    }
+
+    // Drag & Drop Contacts Upload
+    const fileInputEl = qs("#contacts-file");
+    const dropzoneEl = qs("#dropzone");
+    fileInputEl.addEventListener("change", () => {
+      if (fileInputEl.files.length) {
+        qs("#selected-file-label").textContent = `Selected: ${fileInputEl.files[0].name}`;
+      }
+    });
+    ["dragenter", "dragover"].forEach((ev) => dropzoneEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.add("border-brand-600", "bg-blue-50/50");
+    }));
+    ["dragleave", "drop"].forEach((ev) => dropzoneEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.remove("border-brand-600", "bg-blue-50/50");
+    }));
+    dropzoneEl.addEventListener("drop", (e) => {
+      if (e.dataTransfer.files.length) {
+        fileInputEl.files = e.dataTransfer.files;
+        qs("#selected-file-label").textContent = `Selected: ${e.dataTransfer.files[0].name}`;
+      }
+    });
 
     qs("#upload-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const fileInput = qs("#contacts-file");
-      if (!fileInput.files.length) return;
+      if (!fileInputEl.files.length) return;
       const fd = new FormData();
-      fd.append("file", fileInput.files[0]);
+      fd.append("file", fileInputEl.files[0]);
       const resBox = qs("#upload-result");
+      const btn = qs("#upload-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Importing...";
       resBox.classList.remove("hidden");
-      resBox.textContent = "Uploading & cleaning contacts...";
+      resBox.textContent = "Uploading & deduplicating contacts...";
       try {
         const res = await api("/api/contacts/upload", { method: "POST", body: fd });
         resBox.innerHTML = `
-          <strong>Import Complete:</strong> Total rows: ${res.total_rows} · Added: <strong>${res.added}</strong> ·
+          <strong>Import Complete:</strong> Rows read: ${res.total_rows} · Added: <strong>${res.added}</strong> ·
           Duplicates skipped: ${res.duplicates_skipped} · Invalid skipped: ${res.invalid_skipped} ·
-          Batches: <code>${escapeHtml((res.batches_created_or_updated || []).join(", ") || "none")}</code>
+          Batches: <code class="px-1.5 py-0.5 bg-white rounded border border-emerald-200">${escapeHtml((res.batches_created_or_updated || []).join(", ") || "none")}</code>
         `;
-        fileInput.value = "";
+        fileInputEl.value = "";
+        qs("#selected-file-label").textContent = "Click to select Excel (.xlsx) or CSV file, or drag & drop here";
+        showToast(`Imported ${res.added} contacts successfully`);
         loadOverview();
       } catch (err) {
-        resBox.innerHTML = `<span class="text-red-600 font-semibold">${escapeHtml(err.message)}</span>`;
+        resBox.innerHTML = `<span class="text-rose-700 font-semibold">${escapeHtml(err.message)}</span>`;
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Create Batches";
       }
     });
+
+    function requestCampaignSend(kind) {
+      const seg = qs("#campaign-segment").value;
+      if (!seg) {
+        showToast("Please upload contacts first to select a batch", "error");
+        return;
+      }
+      const dryRun = qs("#campaign-dry-run").checked;
+      if (dryRun) {
+        triggerCampaign(kind);
+        return;
+      }
+      const b = (window._batchesCache || []).find((x) => x.segment === seg);
+      const count = kind === "day1" ? (b ? b.day1_pending : "eligible") : (b ? b.nudge_eligible : "eligible");
+      const tpl = kind === "day1" ? "Day 1 Opening (health_unlimited_v1)" : "Day 2 Nudge (health_unlimited_nudge_v1)";
+      window._pendingCampaignKind = kind;
+      qs("#confirm-campaign-text").innerHTML = `You are about to send <strong>LIVE WhatsApp template messages</strong> (<strong>${escapeHtml(tpl)}</strong>) to up to <strong>${escapeHtml(String(count))}</strong> contacts in batch <code>${escapeHtml(seg)}</code>. Continue?`;
+      qs("#confirm-campaign-modal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      qs("#confirm-campaign-modal").classList.add("hidden");
+      window._pendingCampaignKind = null;
+    }
+
+    function confirmCampaignSend() {
+      const kind = window._pendingCampaignKind;
+      closeConfirmModal();
+      if (kind) triggerCampaign(kind);
+    }
 
     async function triggerCampaign(kind) {
       const seg = qs("#campaign-segment").value;
@@ -501,7 +1234,7 @@
       const enforceWait = qs("#campaign-enforce-wait").checked;
       const out = qs("#campaign-result");
       out.classList.remove("hidden");
-      out.textContent = "Running...";
+      out.textContent = "Running campaign...";
       try {
         const url = kind === "day1" ? "/api/campaigns/send-day1" : "/api/campaigns/send-day2-nudge";
         const data = await api(url, {
@@ -510,52 +1243,78 @@
           body: JSON.stringify({ segment: seg, dry_run: dryRun, enforce_next_day_wait: enforceWait }),
         });
         out.textContent = JSON.stringify(data, null, 2);
+        showToast(`${dryRun ? "Dry Run" : "Live"} campaign processed (${data.sent || 0} sent)`);
         loadOverview();
         loadCampaignLogs();
       } catch (err) {
         out.textContent = `Error: ${err.message}`;
+        showToast(err.message, "error");
       }
     }
 
     async function loadTemplates() {
       const data = await api("/api/templates");
-      qs("#templates-preview").innerHTML = (data.templates || []).map((t) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-mono font-bold text-blue-900">${escapeHtml(t.name)}</span>
-            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700">${escapeHtml(t.category)} · ${escapeHtml(t.language)}</span>
+      const liveTemplates = (window._liveStatusCache && window._liveStatusCache.templates) || {};
+      qs("#templates-preview").innerHTML = (data.templates || []).map((t) => {
+        const live = liveTemplates[t.name] || {};
+        const st = live.status || "UNKNOWN";
+        const stCls = st === "APPROVED" ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+          : st === "PENDING" ? "bg-amber-100 text-amber-800 border-amber-200"
+          : "bg-slate-200 text-slate-700 border-slate-300";
+        return `
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-xs text-brand-900">${escapeHtml(t.name)}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700">${escapeHtml(t.category)} · ${escapeHtml(t.language)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">Meta: ${escapeHtml(st)}</span>
+            </div>
           </div>
-          <p class="text-slate-700 leading-relaxed">${escapeHtml(t.body)}</p>
-          <div class="text-[11px] text-slate-500">Footer: ${escapeHtml(t.footer)} · Buttons: <strong>${escapeHtml(t.buttons.join(" | "))}</strong></div>
-        </div>
-      `).join("");
+          <div class="p-3.5 wa-bg">
+            <div class="bg-white rounded-xl rounded-tl-none p-3 shadow-sm text-xs text-slate-800 leading-relaxed max-w-lg">
+              <div>${escapeHtml(t.body)}</div>
+              <div class="text-[11px] text-slate-400 mt-2 pt-1.5 border-t border-slate-100">${escapeHtml(t.footer)}</div>
+              <div class="flex gap-2 mt-2.5">
+                ${t.buttons.map((b) => `<span class="flex-1 text-center py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-brand-700 font-semibold text-[11px]">${escapeHtml(b)}</span>`).join("")}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
     }
 
     async function submitTemplatesToMeta() {
       const out = qs("#template-submit-result");
       out.classList.remove("hidden");
-      out.textContent = "Submitting to Meta Graph API...";
+      out.textContent = "Submitting templates to Meta Graph API...";
       try {
         const data = await api("/api/templates/submit-meta", { method: "POST" });
         out.textContent = JSON.stringify(data, null, 2);
+        showToast("Template sync completed", "info");
+        loadLiveWhatsAppStatus(false);
       } catch (err) {
         out.textContent = `Error: ${err.message}`;
+        showToast(err.message, "error");
       }
     }
 
     async function loadCampaignLogs() {
       const data = await api("/api/campaign-logs");
       const logs = data.logs || [];
-      qs("#logs-tbody").innerHTML = logs.length ? logs.map((l) => `
-        <tr>
-          <td class="py-2 pr-4 font-mono">${escapeHtml(l.sent_at.slice(0, 19).replace("T", " "))}</td>
-          <td class="py-2 pr-4 font-mono">${escapeHtml(l.phone)}</td>
-          <td class="py-2 pr-4">${escapeHtml(l.segment)}</td>
-          <td class="py-2 pr-4 font-mono">${escapeHtml(l.template_name)}</td>
-          <td class="py-2 pr-4 font-semibold ${l.status === "sent" ? "text-emerald-700" : l.status === "dry_run" ? "text-blue-700" : "text-rose-600"}">${escapeHtml(l.status)}</td>
-          <td class="py-2 font-mono text-slate-500">${escapeHtml(l.error_message || l.wa_message_id)}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="6" class="py-4 text-center text-slate-400">No send logs yet.</td></tr>`;
+      qs("#logs-tbody").innerHTML = logs.length ? logs.map((l) => {
+        const cls = l.status === "sent" ? "bg-emerald-100 text-emerald-800"
+          : l.status === "dry_run" ? "bg-blue-100 text-blue-800"
+          : "bg-rose-100 text-rose-800";
+        return `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(l.sent_at.slice(0, 19).replace("T", " "))}</td>
+          <td class="py-2.5 px-3 font-mono font-medium text-slate-800">${escapeHtml(l.phone)}</td>
+          <td class="py-2.5 px-3 font-mono">${escapeHtml(l.segment)}</td>
+          <td class="py-2.5 px-3 font-mono text-brand-800">${escapeHtml(l.template_name)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}">${escapeHtml(l.status)}</span></td>
+          <td class="py-2.5 px-3 font-mono text-slate-500 max-w-xs truncate" title="${escapeHtml(l.error_message || l.wa_message_id)}">${escapeHtml(l.error_message || l.wa_message_id || "—")}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" class="py-6 text-center text-slate-400">No send logs recorded yet.</td></tr>`;
     }
 
     async function loadLeads() {
@@ -574,33 +1333,36 @@
       const leads = data.leads || [];
       window._leadsCache = {};
       leads.forEach((l) => { window._leadsCache[l.id] = l; });
+      qs("#leads-count-label").textContent = `${leads.length} lead${leads.length === 1 ? "" : "s"}`;
 
       const statuses = ["", "Engaged", "Handed off", "Contacted", "Quoted", "Won", "Lost"];
       qs("#leads-tbody").innerHTML = leads.length ? leads.map((l) => `
-        <tr>
-          <td class="py-2.5 pr-3 font-semibold text-slate-900">${escapeHtml(l.name)}</td>
-          <td class="py-2.5 pr-3 font-mono">${escapeHtml(l.phone)}</td>
-          <td class="py-2.5 pr-3 font-mono">${escapeHtml(l.segment)}</td>
-          <td class="py-2.5 pr-3">
-            <select onchange="updateLeadStatus(${l.id}, this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
-              ${statuses.map((s) => `<option value="${s}" ${l.leadsstatus === s ? "selected" : ""}>${s || "(empty)"}</option>`).join("")}
+        <tr class="hover:bg-slate-50/70 transition">
+          <td class="py-3 px-4">
+            <div class="font-bold text-slate-900">${escapeHtml(l.name || "Prospect")}</div>
+            <div class="font-mono text-[11px] text-slate-500">${escapeHtml(l.phone)}</div>
+          </td>
+          <td class="py-3 px-3 font-mono text-slate-600">${escapeHtml(l.segment || "—")}</td>
+          <td class="py-3 px-3">
+            <select onchange="updateLeadStatus(${l.id}, this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium">
+              ${statuses.map((s) => `<option value="${s}" ${l.leadsstatus === s ? "selected" : ""}>${s || "(Not Replied)"}</option>`).join("")}
             </select>
           </td>
-          <td class="py-2.5 pr-3 font-semibold ${l.stop === "yes" ? "text-rose-600" : "text-slate-400"}">${escapeHtml(l.stop || "—")}</td>
-          <td class="py-2.5 pr-3">
-            <div>${escapeHtml(l.coveredmembers || "—")}</div>
-            <div class="text-slate-500">${escapeHtml(l.memberages || "")} ${l.city ? "· " + escapeHtml(l.city) : ""}</div>
+          <td class="py-3 px-3">${l.stop === "yes" ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold text-[11px]">STOP</span>` : `<span class="text-slate-400">—</span>`}</td>
+          <td class="py-3 px-3">
+            <div class="font-medium text-slate-800">${escapeHtml(l.coveredmembers || "—")}</div>
+            <div class="text-slate-500">${escapeHtml(l.memberages || "")}${l.city ? (l.memberages ? " · " : "") + escapeHtml(l.city) : ""}</div>
           </td>
-          <td class="py-2.5 pr-3">
-            <div>PED: ${escapeHtml(l.existingdisease || "—")}</div>
-            <div class="text-slate-500">Alc:${escapeHtml(l.alcohol || "—")} · Tob:${escapeHtml(l.tobacco || "—")} · Baby:${escapeHtml(l.babyplan || "—")}</div>
-            <div class="text-slate-500">Cover:${escapeHtml(l.existingcover || "—")} · Intl:${escapeHtml(l.outsideindia || "—")}</div>
+          <td class="py-3 px-3">
+            <div class="text-slate-700">PED: ${escapeHtml(l.existingdisease || "—")}</div>
+            <div class="text-slate-500">Alc: ${escapeHtml(l.alcohol || "—")} · Tob: ${escapeHtml(l.tobacco || "—")} · Baby: ${escapeHtml(l.babyplan || "—")}</div>
+            <div class="text-slate-500">Cover: ${escapeHtml(l.existingcover || "—")} · Intl: ${escapeHtml(l.outsideindia || "—")}</div>
           </td>
-          <td class="py-2.5">
-            <button onclick="openTranscript(${l.id})" class="px-2.5 py-1 rounded bg-blue-50 text-blue-900 font-semibold hover:bg-blue-100">View Chat</button>
+          <td class="py-3 px-4 text-right">
+            <button onclick="openTranscript(${l.id})" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-brand-800 font-semibold transition">View Chat</button>
           </td>
         </tr>
-      `).join("") : `<tr><td colspan="8" class="py-6 text-center text-slate-400">No leads match this filter.</td></tr>`;
+      `).join("") : `<tr><td colspan="7" class="py-10 text-center text-slate-400">No leads match your current filter.</td></tr>`;
     }
 
     async function updateLeadStatus(id, val) {
@@ -609,43 +1371,136 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ leadsstatus: val }),
       });
+      showToast("Lead status updated");
       loadOverview();
+    }
+
+    function parseChatlogTurns(rawLog) {
+      const lines = String(rawLog || "").split(/\r?\n/);
+      const turns = [];
+      const regex = /^\[([^\]]+)\]\s+(Prospect|Assistant):\s*(.*)$/;
+      for (const line of lines) {
+        const m = line.match(regex);
+        if (m) {
+          turns.push({ ts: m[1], speaker: m[2], text: m[3] });
+        } else if (turns.length && line.trim() !== "") {
+          turns[turns.length - 1].text += "\n" + line;
+        } else if (line.trim()) {
+          turns.push({ ts: "", speaker: "System", text: line });
+        }
+      }
+      return turns;
     }
 
     function openTranscript(id) {
       const lead = window._leadsCache[id];
       if (!lead) return;
-      qs("#modal-lead-title").textContent = `${lead.name} (${lead.phone}) · Status: ${lead.leadsstatus || "empty"}`;
-      qs("#modal-chatlog-body").textContent = lead.chatlog || "(No messages yet)";
+      window._activeModalChatlog = lead.chatlog || "";
+      qs("#modal-lead-title").textContent = `${lead.name || "Prospect"} · ${lead.phone}`;
+      qs("#modal-lead-subtitle").textContent = `Batch: ${lead.segment || "—"} · Status: ${lead.leadsstatus || "Not Replied"} · STOP: ${lead.stop || "No"}`;
+
+      const bubblesBox = qs("#modal-chat-bubbles");
+      const turns = parseChatlogTurns(lead.chatlog);
+      if (!turns.length) {
+        bubblesBox.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-500 bg-white/70 rounded-xl p-6">No WhatsApp conversation recorded yet for this contact.</div>`;
+      } else {
+        bubblesBox.innerHTML = turns.map((t) => {
+          const isProspect = t.speaker === "Prospect";
+          const isBot = t.speaker === "Assistant";
+          if (!isProspect && !isBot) {
+            return `<div class="text-center text-[11px] text-slate-600 bg-white/80 rounded-lg px-3 py-1.5 mx-auto max-w-md">${escapeHtml(t.text)}</div>`;
+          }
+          return `
+            <div class="flex ${isProspect ? "justify-end" : "justify-start"}">
+              <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl shadow-sm text-xs leading-relaxed whitespace-pre-wrap ${
+                isProspect ? "bg-[#DCF8C6] text-slate-900 rounded-tr-none" : "bg-white text-slate-900 rounded-tl-none border border-slate-200/70"
+              }">
+                <div class="text-[10px] font-bold mb-0.5 ${isProspect ? "text-emerald-800" : "text-brand-700"}">${isProspect ? escapeHtml(lead.name || "Prospect") : "AI Assistant"}</div>
+                <div>${escapeHtml(t.text)}</div>
+                ${t.ts ? `<div class="text-[10px] text-slate-400 text-right mt-1 font-mono">${escapeHtml(t.ts)}</div>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+        bubblesBox.scrollTop = bubblesBox.scrollHeight;
+      }
+
+      const fields = [
+        ["1. Members Covered", lead.coveredmembers],
+        ["2. Ages / DOB", lead.memberages],
+        ["3. City", lead.city],
+        ["4. Existing Condition", lead.existingdisease],
+        ["5. Alcohol Usage", lead.alcohol],
+        ["6. Tobacco Usage", lead.tobacco],
+        ["7. Baby Plan (2–3 yrs)", lead.babyplan],
+        ["8. Existing Insurance", lead.existingcover],
+        ["9. Outside India Plan", lead.outsideindia],
+        ["Opening Sent", lead.opening_sent ? "Yes" : "No"],
+        ["Disclosure Shown", lead.disclosure_reminded ? "Yes" : "No"],
+        ["Handed Off", lead.handoff_sent ? "Yes" : "No"],
+      ];
+      qs("#modal-profile-fields").innerHTML = fields.map(([k, v]) => `
+        <div class="flex justify-between gap-3 py-2 border-b border-slate-100 last:border-0">
+          <span class="text-slate-500 font-medium">${escapeHtml(k)}</span>
+          <span class="font-semibold text-right ${v ? "text-slate-900" : "text-slate-300"}">${escapeHtml(v || "—")}</span>
+        </div>
+      `).join("");
+
       qs("#chatlog-modal").classList.remove("hidden");
+    }
+
+    async function copyModalTranscript() {
+      if (!window._activeModalChatlog) {
+        showToast("No transcript text to copy", "info");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(window._activeModalChatlog);
+        showToast("Full transcript copied", "info");
+      } catch {
+        showToast("Copy failed", "error");
+      }
     }
 
     function closeModal() {
       qs("#chatlog-modal").classList.add("hidden");
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        closeConfirmModal();
+      }
+    });
+
+    // Simulator
     function appendSimBubble(sender, text) {
       const wrap = document.createElement("div");
       wrap.className = sender === "user" ? "flex justify-end" : "flex justify-start";
       const bubble = document.createElement("div");
       bubble.className = sender === "user"
-        ? "max-w-[80%] bg-[#DCF8C6] text-slate-900 px-3.5 py-2.5 rounded-xl rounded-tr-none shadow-sm text-sm whitespace-pre-wrap"
-        : "max-w-[80%] bg-white text-slate-900 px-3.5 py-2.5 rounded-xl rounded-tl-none shadow-sm text-sm whitespace-pre-wrap";
+        ? "max-w-[82%] bg-[#DCF8C6] text-slate-900 px-3.5 py-2.5 rounded-2xl rounded-tr-none shadow-sm text-sm whitespace-pre-wrap leading-relaxed"
+        : "max-w-[82%] bg-white text-slate-900 px-3.5 py-2.5 rounded-2xl rounded-tl-none shadow-sm text-sm whitespace-pre-wrap leading-relaxed border border-slate-200/70";
       bubble.textContent = text;
       wrap.appendChild(bubble);
       const box = qs("#sim-messages");
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
+      return wrap;
     }
 
     function renderSimState(data) {
       const l = data.lead || {};
       const f = data.flags || {};
+      const qKeys = ["coveredmembers", "memberages", "city", "existingdisease", "alcohol", "tobacco", "babyplan", "existingcover", "outsideindia"];
+      const answered = qKeys.filter((k) => Boolean((l[k] || "").trim())).length;
+      qs("#sim-progress-label").textContent = `${answered} / 9`;
+      qs("#sim-progress-bar").style.width = `${Math.round((answered / 9) * 100)}%`;
+
       const rows = [
-        ["Status", l.leadsstatus || "(empty)"],
-        ["STOP", l.stop || "(no)"],
+        ["CRM Status", l.leadsstatus || "(empty)"],
+        ["STOP Opt-Out", l.stop || "(no)"],
         ["Opening Sent", f.opening_sent ? "Yes" : "No"],
-        ["Disclosure Reminded", f.disclosure_reminded ? "Yes (Once)" : "No"],
+        ["Disclosure Shown", f.disclosure_reminded ? "Yes (Once)" : "No"],
         ["Handed Off", f.handoff_sent ? "Yes" : "No"],
         ["1. Covered Members", l.coveredmembers],
         ["2. Ages / DOB", l.memberages],
@@ -658,8 +1513,8 @@
         ["9. Outside India", l.outsideindia],
       ];
       qs("#sim-state-panel").innerHTML = rows.map(([k, v]) => `
-        <div class="flex justify-between gap-2 py-1.5 border-b border-slate-100">
-          <span class="font-medium text-slate-600">${escapeHtml(k)}</span>
+        <div class="flex justify-between gap-2 py-2 border-b border-slate-100">
+          <span class="font-medium text-slate-500">${escapeHtml(k)}</span>
           <span class="font-mono text-right ${v ? "text-slate-900 font-semibold" : "text-slate-300"}">${escapeHtml(v || "—")}</span>
         </div>
       `).join("");
@@ -670,6 +1525,7 @@
       const name = qs("#sim-name").value.trim() || "Rahul";
       if (!phone || !msgText) return;
       appendSimBubble("user", msgText);
+      const typingBubble = appendSimBubble("bot", "Typing...");
       const btn = qs("#sim-send-btn");
       btn.disabled = true;
       btn.textContent = "...";
@@ -679,6 +1535,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ phone, name, message: msgText }),
         });
+        typingBubble.remove();
         if (data.reply_text) {
           appendSimBubble("bot", data.reply_text);
         } else {
@@ -687,6 +1544,7 @@
         renderSimState(data);
         loadOverview();
       } catch (err) {
+        typingBubble.remove();
         appendSimBubble("bot", `Error: ${err.message}`);
       } finally {
         btn.disabled = false;
@@ -727,15 +1585,21 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone }),
       });
-      qs("#sim-messages").innerHTML = `<div class="text-center text-xs text-slate-500 bg-white/80 rounded-lg py-2 px-3 mx-auto max-w-md">Simulator conversation reset for ${escapeHtml(phone)}.</div>`;
-      qs("#sim-state-panel").innerHTML = `<p class="text-slate-400">Conversation reset.</p>`;
+      qs("#sim-messages").innerHTML = `<div class="text-center text-xs text-slate-600 bg-white/90 rounded-xl py-2.5 px-4 mx-auto max-w-md">Simulator conversation reset for ${escapeHtml(phone)}.</div>`;
+      qs("#sim-progress-label").textContent = "0 / 9";
+      qs("#sim-progress-bar").style.width = "0%";
+      qs("#sim-state-panel").innerHTML = `<p class="text-slate-400">Conversation reset. Ready for fresh QA test.</p>`;
+      showToast(`Simulator reset for ${phone}`, "info");
       loadOverview();
     }
 
+    // Settings & KB
     async function loadSettingsAndKB() {
       const s = await api("/api/settings");
       qs("#set-handoff").value = s.advisor_handoff_number;
       qs("#set-daily-limit").value = s.daily_send_limit;
+      qs("#settings-webhook-url").value = `${window.location.origin}/webhook`;
+      qs("#settings-verify-token").value = s.webhook_verify_token || "";
       const kb = await api("/api/kb");
       qs("#kb-niva-text").value = kb.niva_bupa_kb || "";
       qs("#kb-training-text").value = kb.training_kb || "";
@@ -751,8 +1615,7 @@
           daily_send_limit: Number(qs("#set-daily-limit").value || 100),
         }),
       });
-      qs("#settings-saved-msg").classList.remove("hidden");
-      setTimeout(() => qs("#settings-saved-msg").classList.add("hidden"), 2500);
+      showToast("Runtime settings saved");
       loadOverview();
     });
 
@@ -763,12 +1626,13 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
-      alert("Knowledge Base saved and sanitized successfully!");
+      showToast("Knowledge Base saved and sanitized");
       loadOverview();
     }
 
     async function initDashboard() {
       await loadOverview();
+      loadLiveWhatsAppStatus(false);
     }
 
     (async () => {
