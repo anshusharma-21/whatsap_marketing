@@ -564,3 +564,55 @@ def test_whatsapp_live_status_and_redesigned_overview_metrics(client, monkeypatc
     ov = overview.json()
     assert "day1_sent_count" in ov["metrics"]
     assert "recent_activity" in ov
+
+
+def test_single_number_live_test_send(client, db_session, monkeypatch):
+    sent_calls = []
+
+    async def fake_send(phone, template_name, first_name, dry_run=False):
+        sent_calls.append((phone, template_name, first_name, dry_run))
+        return {"status": "sent", "wa_message_id": "wamid.TEST123"}
+
+    monkeypatch.setattr("app.services.campaign_service.send_template_message", fake_send)
+    settings = get_settings()
+
+    # Auth required
+    assert client.post("/api/campaigns/send-test", json={"phone": "9876500099"}).status_code == 401
+    assert client.post("/api/auth/login", json={"password": settings.ADMIN_PASSWORD}).status_code == 200
+
+    # Invalid number rejected
+    bad = client.post("/api/campaigns/send-test", json={"phone": "12345"})
+    assert bad.status_code == 400
+
+    # New number: created in 'test' batch, live (non-dry-run) Day 1 template sent and logged
+    res = client.post("/api/campaigns/send-test", json={"phone": "98765 00099", "name": "Anshu Test", "template": "day1"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ok"] is True and body["phone"] == "919876500099" and body["segment"] == "test"
+    assert body["new_contact"] is True
+    assert sent_calls[-1] == ("919876500099", "health_unlimited_v1", "Anshu", False)
+    lead = db_session.query(Lead).filter_by(phone="919876500099").one()
+    assert lead.day1_sent_at is not None
+    logs = client.get("/api/campaign-logs").json()["logs"]
+    assert logs[0]["status"] == "sent" and logs[0]["wa_message_id"] == "wamid.TEST123"
+
+    # STOP number refused unless 'fresh start' clears it
+    lead.stop = "Yes"
+    lead.chatlog = "old chat"
+    db_session.commit()
+    refused = client.post("/api/campaigns/send-test", json={"phone": "919876500099", "template": "day2", "fresh_start": False})
+    assert refused.status_code == 400 and "STOP" in refused.json()["detail"]
+    ok2 = client.post("/api/campaigns/send-test", json={"phone": "919876500099", "template": "day2", "fresh_start": True})
+    assert ok2.status_code == 200 and ok2.json()["template"] == "health_unlimited_nudge_v1"
+    db_session.refresh(lead)
+    assert lead.stop == "" and lead.chatlog == "" and lead.day2_nudge_sent_at is not None
+
+    # API failure is reported (not crashed) and logged as failed
+    async def failing_send(phone, template_name, first_name, dry_run=False):
+        raise RuntimeError("WhatsApp API error (402): insufficient balance")
+
+    monkeypatch.setattr("app.services.campaign_service.send_template_message", failing_send)
+    failed = client.post("/api/campaigns/send-test", json={"phone": "919876500098"})
+    assert failed.status_code == 200 and failed.json()["ok"] is False
+    assert "insufficient balance" in failed.json()["error"]
+    assert client.get("/api/campaign-logs").json()["logs"][0]["status"] == "failed"

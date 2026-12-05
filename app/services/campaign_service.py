@@ -170,6 +170,102 @@ async def send_day1_batch(
     }
 
 
+TEST_SEGMENT = "test"
+
+
+def reset_lead_conversation(lead: Lead) -> None:
+    """Clear CRM answers, STOP flag and chat state so a number can be tested from scratch."""
+    for field in (
+        "leadsstatus", "stop", "coveredmembers", "memberages", "city", "existingdisease",
+        "alcohol", "tobacco", "babyplan", "existingcover", "outsideindia", "chatlog",
+    ):
+        setattr(lead, field, "")
+    lead.chat_history_json = "[]"
+    lead.opening_sent = False
+    lead.disclosure_reminded = False
+    lead.handoff_sent = False
+    lead.day1_sent_at = None
+    lead.day2_nudge_sent_at = None
+
+
+async def send_single_test_message(
+    db: Session,
+    phone: str,
+    name: str,
+    template_kind: str = "day1",
+    fresh_start: bool = True,
+) -> dict[str, Any]:
+    """Send one LIVE campaign template to a single (opted-in) number for end-to-end testing.
+
+    The number is saved as a lead in the 'test' batch (or keeps its existing batch), so the
+    reply flows through the normal webhook → AI → Leads CRM path exactly like a real campaign.
+    """
+    if template_kind not in {"day1", "day2"}:
+        raise ValueError("template must be 'day1' or 'day2'")
+    template_name = TEMPLATE_DAY1 if template_kind == "day1" else TEMPLATE_DAY2_NUDGE
+
+    settings = get_settings()
+    daily_limit = get_daily_send_limit(db)
+    already_sent_today = _today_sent_count(db)
+    if already_sent_today >= min(daily_limit, settings.MAX_META_DAILY_LIMIT):
+        raise RuntimeError(f"Daily send cap reached ({already_sent_today}/{daily_limit} sent today).")
+
+    lead = db.scalar(select(Lead).where(Lead.phone == phone))
+    created = lead is None
+    if lead is None:
+        lead = Lead(phone=phone, name=name or "Test", segment=TEST_SEGMENT)
+        db.add(lead)
+        db.flush()
+    else:
+        if name:
+            lead.name = name
+        if fresh_start:
+            reset_lead_conversation(lead)
+
+    if (lead.stop or "").strip().lower() == "yes":
+        raise RuntimeError(
+            f"{phone} has opted out (STOP). Tick 'Start fresh' to clear it for this test number."
+        )
+
+    first_name = (lead.name or "Friend").strip().split()[0]
+    try:
+        res = await send_template_message(
+            phone=phone,
+            template_name=template_name,
+            first_name=first_name,
+            dry_run=False,
+        )
+    except Exception as exc:
+        err_msg = str(exc)
+        db.add(CampaignLog(
+            lead_id=lead.id, phone=phone, segment=lead.segment or TEST_SEGMENT,
+            template_name=template_name, status="failed", error_message=err_msg,
+        ))
+        db.commit()
+        return {"ok": False, "phone": phone, "template": template_name, "error": err_msg}
+
+    now = datetime.now(timezone.utc)
+    if template_kind == "day1":
+        lead.day1_sent_at = now
+    else:
+        lead.day2_nudge_sent_at = now
+    db.add(CampaignLog(
+        lead_id=lead.id, phone=phone, segment=lead.segment or TEST_SEGMENT,
+        template_name=template_name, status="sent",
+        wa_message_id=res.get("wa_message_id", ""),
+    ))
+    db.commit()
+    return {
+        "ok": True,
+        "phone": phone,
+        "name": lead.name,
+        "segment": lead.segment,
+        "template": template_name,
+        "wa_message_id": res.get("wa_message_id", ""),
+        "new_contact": created,
+    }
+
+
 async def send_day2_nudge_batch(
     db: Session,
     segment: str,

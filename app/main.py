@@ -22,6 +22,7 @@ from app.services.campaign_service import (
     get_batch_summaries,
     send_day1_batch,
     send_day2_nudge_batch,
+    send_single_test_message,
 )
 from app.services.contacts import (
     export_leads_csv,
@@ -94,6 +95,13 @@ class CampaignTriggerPayload(BaseModel):
     segment: str
     dry_run: bool = True
     enforce_next_day_wait: bool = True
+
+
+class SingleTestPayload(BaseModel):
+    phone: str
+    name: str = ""
+    template: str = "day1"
+    fresh_start: bool = True
 
 
 class StatusUpdatePayload(BaseModel):
@@ -407,6 +415,23 @@ async def api_send_day2_nudge(payload: CampaignTriggerPayload, db: Session = Dep
             segment=payload.segment,
             dry_run=payload.dry_run,
             enforce_next_day_wait=payload.enforce_next_day_wait,
+        )
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/campaigns/send-test", dependencies=[Depends(require_admin)])
+async def api_send_single_test(payload: SingleTestPayload, db: Session = Depends(get_db)) -> dict[str, Any]:
+    phone = normalize_indian_phone(payload.phone)
+    if not phone:
+        raise HTTPException(status_code=400, detail="Enter a valid WhatsApp number, e.g. 9876543210 or +91 98765 43210.")
+    try:
+        return await send_single_test_message(
+            db=db,
+            phone=phone,
+            name=payload.name.strip(),
+            template_kind=payload.template,
+            fresh_start=payload.fresh_start,
         )
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
