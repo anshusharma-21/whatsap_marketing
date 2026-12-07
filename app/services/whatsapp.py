@@ -76,6 +76,21 @@ def _safe_json(resp: httpx.Response) -> dict[str, Any]:
         return {"raw_text": resp.text}
 
 
+def _extract_message_id(data: dict[str, Any]) -> str:
+    """Meta returns messages[0].id; Combot returns queue_id (top-level or under 'message')."""
+    msgs = data.get("messages")
+    if isinstance(msgs, list) and msgs and isinstance(msgs[0], dict) and msgs[0].get("id"):
+        return str(msgs[0]["id"])
+    if data.get("queue_id"):
+        return str(data["queue_id"])
+    inner = data.get("message")
+    if isinstance(inner, dict):
+        for key in ("queue_id", "id", "message_id"):
+            if inner.get(key):
+                return str(inner[key])
+    return ""
+
+
 def is_whatsapp_configured() -> bool:
     settings = get_settings()
     return bool(settings.WHATSAPP_ACCESS_TOKEN.strip() and settings.WHATSAPP_PHONE_NUMBER_ID.strip())
@@ -257,11 +272,7 @@ async def send_text_message(phone: str, body: str, dry_run: bool = False) -> dic
         data = _safe_json(resp)
         if resp.status_code >= 400:
             raise RuntimeError(f"WhatsApp API error ({resp.status_code}): {data}")
-        msg_id = ""
-        if data.get("messages"):
-            msg_id = data["messages"][0].get("id", "")
-        elif data.get("queue_id"):
-            msg_id = str(data["queue_id"])
+        msg_id = _extract_message_id(data)
         return {"status": "sent", "wa_message_id": msg_id, "raw": data}
 
 
@@ -316,13 +327,9 @@ async def send_template_message(
         data = _safe_json(resp)
         if resp.status_code >= 400:
             raise RuntimeError(f"WhatsApp API error ({resp.status_code}): {data}")
-        msg_id = ""
-        if data.get("messages"):
-            msg_id = data["messages"][0].get("id", "")
-        elif data.get("queue_id"):
-            msg_id = str(data["queue_id"])
+        msg_id = _extract_message_id(data)
         if not msg_id:
-            # Combot can answer HTTP 200 with an error body (e.g. low balance) and no message id.
+            # Combot can answer HTTP 200 with an error body (e.g. low balance) and no message/queue id.
             raise RuntimeError(f"WhatsApp API did not accept the message (no message id). Response: {data}")
         return {"status": "sent", "wa_message_id": msg_id, "raw": data}
 
