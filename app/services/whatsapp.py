@@ -321,6 +321,9 @@ async def send_template_message(
             msg_id = data["messages"][0].get("id", "")
         elif data.get("queue_id"):
             msg_id = str(data["queue_id"])
+        if not msg_id:
+            # Combot can answer HTTP 200 with an error body (e.g. low balance) and no message id.
+            raise RuntimeError(f"WhatsApp API did not accept the message (no message id). Response: {data}")
         return {"status": "sent", "wa_message_id": msg_id, "raw": data}
 
 
