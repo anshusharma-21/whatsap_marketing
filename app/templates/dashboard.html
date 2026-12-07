@@ -434,8 +434,8 @@
               <div class="md:col-span-3">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Message</label>
                 <select id="test-template" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
-                  <option value="day1">Day 1 · health_unlimited_v1</option>
-                  <option value="day2">Day 2 · health_unlimited_nudge_v1</option>
+                  <option value="day1">Day 1 · Opening message</option>
+                  <option value="day2">Day 2 · Nudge message</option>
                 </select>
               </div>
               <div class="md:col-span-3">
@@ -543,7 +543,7 @@
 
               <div class="flex flex-wrap gap-3">
                 <button onclick="requestCampaignSend('day1')" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 shadow-md shadow-emerald-600/25 hover:-translate-y-0.5 transition-all duration-200 text-white text-sm font-semibold shadow-sm transition">
-                  Send Day 1 (health_unlimited_v1)
+                  Send Day 1 (Opening message)
                 </button>
                 <button onclick="requestCampaignSend('day2')" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition">
                   Send Day 2 Nudge
@@ -1356,7 +1356,7 @@
       const template = qs("#test-template").value;
       const fresh = qs("#test-fresh").checked;
       if (!phone) return;
-      const tplLabel = template === "day1" ? "Day 1 (health_unlimited_v1)" : "Day 2 (health_unlimited_nudge_v1)";
+      const tplLabel = template === "day1" ? "Day 1 (Opening message)" : "Day 2 (Nudge message)";
       if (!confirm(`Send a LIVE ${tplLabel} WhatsApp message to ${phone}?\n\nOnly send to a number that agreed to receive it.`)) return;
 
       const btn = qs("#single-test-btn");
@@ -1412,7 +1412,7 @@
       }
       const b = (window._batchesCache || []).find((x) => x.segment === seg);
       const count = kind === "day1" ? (b ? b.day1_pending : "eligible") : (b ? b.nudge_eligible : "eligible");
-      const tpl = kind === "day1" ? "Day 1 Opening (health_unlimited_v1)" : "Day 2 Nudge (health_unlimited_nudge_v1)";
+      const tpl = kind === "day1" ? "Day 1 Opening message" : "Day 2 Nudge message";
       window._pendingCampaignKind = kind;
       qs("#confirm-campaign-text").innerHTML = `You are about to send <strong>LIVE WhatsApp template messages</strong> (<strong>${escapeHtml(tpl)}</strong>) to up to <strong>${escapeHtml(String(count))}</strong> contacts in batch <code>${escapeHtml(seg)}</code>. Continue?`;
       qs("#confirm-campaign-modal").classList.remove("hidden");
@@ -1473,7 +1473,7 @@
           </div>
           <div class="p-3.5 wa-bg">
             <div class="bg-white rounded-xl rounded-tl-none p-3 shadow-sm text-xs text-slate-800 leading-relaxed max-w-lg">
-              <div>${escapeHtml(t.body)}</div>
+              <div class="whitespace-pre-line">${escapeHtml(t.body)}</div>
               <div class="text-[11px] text-slate-400 mt-2 pt-1.5 border-t border-slate-100">${escapeHtml(t.footer)}</div>
               <div class="flex gap-2 mt-2.5">
                 ${t.buttons.map((b) => `<span class="flex-1 text-center py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-brand-700 font-semibold text-[11px]">${escapeHtml(b)}</span>`).join("")}
@@ -1779,11 +1779,48 @@
       const firstName = (qs("#sim-name").value.trim() || "Rahul").split(/\s+/)[0];
       if (dayNum === 1) {
         appendSimBubble("bot",
-          `[Template 1: health_unlimited_v1]\nHi ${firstName}! 👋 A quick question… If a major medical emergency were to occur tomorrow, would your current health insurance be sufficient to protect your savings and lifestyle? Healthcare costs are rising, and many people are discovering that their existing health cover may not be enough. I'm helping individuals and families explore a new generation of health protection options, including plans with unlimited sum insured benefits. Would you be interested in knowing how this works? Just reply *YES*, and I'll share a few interesting details. No obligation at all. Regards, Sachin Pereira HB Stress Free Retire\n\nFooter: Reply STOP to unsubscribe\nButtons: [ YES ]  [ Stop ]`
+          `[Template 1: Opening message]
+Hi ${firstName}! 👋
+
+A quick question…
+
+If a major medical emergency were to occur tomorrow, would your current health insurance be sufficient to protect your savings and lifestyle?
+
+Healthcare costs are rising, and many people are discovering that their existing health cover may not be enough.
+
+I'm helping individuals and families explore a new generation of health protection options, including plans with unlimited sum insured benefits.
+
+Would you be interested in knowing how this works?
+
+Just reply *YES*, and I'll share a few interesting details. No obligation at all.
+
+Regards,
+Sachin Pereira
+HB Stress Free Retire
+
+Footer: Reply STOP to unsubscribe
+Buttons: [ YES ]  [ Stop ]`
         );
       } else {
         appendSimBubble("bot",
-          `[Template 2: health_unlimited_nudge_v1]\nHi ${firstName}! Just sharing something interesting that you may want to know. 😊 What if your health insurance could offer *Unlimited Sum Insured*, so you don't have to worry about exhausting your coverage during a major medical treatment? Some plans also offer coverage for Ayurveda and other AYUSH treatments, along with several other valuable benefits. And the premium may be more affordable than you think! Would you like me to show you how this works and what it could cost for you? Just reply *INTERESTED* and I'll share the details. – Sachin Pereira HB Stress Free Retire\n\nFooter: Reply STOP to unsubscribe\nButtons: [ INTERESTED ]  [ Stop ]`
+          `[Template 2: Nudge message]
+Hi ${firstName}! Just sharing something interesting that you may want to know. 😊
+
+What if your health insurance could offer *Unlimited Sum Insured*, so you don't have to worry about exhausting your coverage during a major medical treatment?
+
+Some plans also offer coverage for Ayurveda and other AYUSH treatments, along with several other valuable benefits.
+
+And the premium may be more affordable than you think!
+
+Would you like me to show you how this works and what it could cost for you?
+
+Just reply *INTERESTED* and I'll share the details.
+
+– Sachin Pereira
+HB Stress Free Retire
+
+Footer: Reply STOP to unsubscribe
+Buttons: [ INTERESTED ]  [ Stop ]`
         );
       }
     }

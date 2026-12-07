@@ -8,12 +8,46 @@ import httpx
 from app.config import get_settings
 
 
-TEMPLATE_DAY1 = "health_unlimited_v1"
-TEMPLATE_DAY2_NUDGE = "health_unlimited_nudge_v1"
+# v1 = original single-paragraph templates (approved). v2 = same text with the client's line breaks.
+# Which one is SENT is chosen by env TEMPLATE_DAY1_NAME / TEMPLATE_DAY2_NAME (default v1) so we can
+# switch to v2 on Render only after Meta approves it, without a code change.
+TEMPLATE_DAY1_V1 = "health_unlimited_v1"
+TEMPLATE_DAY2_V1 = "health_unlimited_nudge_v1"
+TEMPLATE_DAY1_V2 = "health_unlimited_v2"
+TEMPLATE_DAY2_V2 = "health_unlimited_nudge_v2"
+
+_DAY1_V2_BODY = (
+    "Hi {{1}}! 👋\n\n"
+    "A quick question…\n\n"
+    "If a major medical emergency were to occur tomorrow, would your current health insurance be "
+    "sufficient to protect your savings and lifestyle?\n\n"
+    "Healthcare costs are rising, and many people are discovering that their existing health cover "
+    "may not be enough.\n\n"
+    "I'm helping individuals and families explore a new generation of health protection options, "
+    "including plans with unlimited sum insured benefits.\n\n"
+    "Would you be interested in knowing how this works?\n\n"
+    "Just reply *YES*, and I'll share a few interesting details. No obligation at all.\n\n"
+    "Regards,\n"
+    "Sachin Pereira\n"
+    "HB Stress Free Retire"
+)
+
+_DAY2_V2_BODY = (
+    "Hi {{1}}! Just sharing something interesting that you may want to know. 😊\n\n"
+    "What if your health insurance could offer *Unlimited Sum Insured*, so you don't have to worry "
+    "about exhausting your coverage during a major medical treatment?\n\n"
+    "Some plans also offer coverage for Ayurveda and other AYUSH treatments, along with several "
+    "other valuable benefits.\n\n"
+    "And the premium may be more affordable than you think!\n\n"
+    "Would you like me to show you how this works and what it could cost for you?\n\n"
+    "Just reply *INTERESTED* and I'll share the details.\n\n"
+    "– Sachin Pereira\n"
+    "HB Stress Free Retire"
+)
 
 TEMPLATE_DEFINITIONS: dict[str, dict[str, Any]] = {
-    TEMPLATE_DAY1: {
-        "name": TEMPLATE_DAY1,
+    TEMPLATE_DAY1_V1: {
+        "name": TEMPLATE_DAY1_V1,
         "category": "MARKETING",
         "language": "en",
         "body": (
@@ -29,8 +63,8 @@ TEMPLATE_DEFINITIONS: dict[str, dict[str, Any]] = {
         "footer": "Reply STOP to unsubscribe",
         "buttons": ["YES", "Stop"],
     },
-    TEMPLATE_DAY2_NUDGE: {
-        "name": TEMPLATE_DAY2_NUDGE,
+    TEMPLATE_DAY2_V1: {
+        "name": TEMPLATE_DAY2_V1,
         "category": "MARKETING",
         "language": "en",
         "body": (
@@ -46,7 +80,34 @@ TEMPLATE_DEFINITIONS: dict[str, dict[str, Any]] = {
         "footer": "Reply STOP to unsubscribe",
         "buttons": ["INTERESTED", "Stop"],
     },
+    TEMPLATE_DAY1_V2: {
+        "name": TEMPLATE_DAY1_V2,
+        "category": "MARKETING",
+        "language": "en",
+        "body": _DAY1_V2_BODY,
+        "sample_var": "Rahul",
+        "footer": "Reply STOP to unsubscribe",
+        "buttons": ["YES", "Stop"],
+    },
+    TEMPLATE_DAY2_V2: {
+        "name": TEMPLATE_DAY2_V2,
+        "category": "MARKETING",
+        "language": "en",
+        "body": _DAY2_V2_BODY,
+        "sample_var": "Rahul",
+        "footer": "Reply STOP to unsubscribe",
+        "buttons": ["INTERESTED", "Stop"],
+    },
 }
+
+
+def _active_template(env_value: str, default: str) -> str:
+    name = (env_value or "").strip()
+    return name if name in TEMPLATE_DEFINITIONS else default
+
+
+TEMPLATE_DAY1 = _active_template(get_settings().TEMPLATE_DAY1_NAME, TEMPLATE_DAY1_V1)
+TEMPLATE_DAY2_NUDGE = _active_template(get_settings().TEMPLATE_DAY2_NAME, TEMPLATE_DAY2_V1)
 
 _NON_INBOUND_EVENTS = {
     "sent",

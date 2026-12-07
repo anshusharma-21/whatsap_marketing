@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     WHATSAPP_APP_SECRET: str = ""
     WHATSAPP_VERIFY_TOKEN: str = "hb_stress_free_retire_verify_2026"
     WHATSAPP_BUSINESS_PHONE: str = ""
+    # Active campaign templates. Switch to health_unlimited_v2 / health_unlimited_nudge_v2 after Meta approves them.
+    TEMPLATE_DAY1_NAME: str = "health_unlimited_v1"
+    TEMPLATE_DAY2_NAME: str = "health_unlimited_nudge_v1"
 
     DAILY_SEND_LIMIT: int = 100
     MAX_META_DAILY_LIMIT: int = 250
